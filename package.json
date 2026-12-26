@@ -1,0 +1,20 @@
+{
+  "name": "pullstory",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Turn a pull request into a short tap-through story",
+  "type": "module",
+  "bin": { "pullstory": "dist/cli.js" },
+  "files": ["dist"],
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check": "tsc --noEmit",
+    "test": "node --test 'test/*.test.ts'",
+    "story": "node src/cli.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0"
+  }
+}

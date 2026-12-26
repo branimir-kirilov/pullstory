@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { readClaudeAnswer } from '../src/claude.ts';
+import { toGhArgument, toPullRequest } from '../src/github.ts';
+
+test('accepts numbers and links', () => {
+  assert.equal(toGhArgument('12'), '12');
+  assert.equal(toGhArgument('#12'), '12');
+  assert.equal(
+    toGhArgument('https://github.com/a/b/pull/12/files?w=1'),
+    'https://github.com/a/b/pull/12',
+  );
+});
+
+test('refuses anything else', () => {
+  for (const value of ['--web', 'main', 'http://github.com/a/b/pull/1', '']) {
+    assert.throws(() => toGhArgument(value), /not a pull request/);
+  }
+});
+
+test('uses the login when the author has no name', () => {
+  const { author } = toPullRequest({ author: { login: 'anna', name: '' } });
+  assert.equal(author.name, 'anna');
+});
+
+test('reads the story and counts all input tokens', () => {
+  const { story, usage } = readClaudeAnswer(
+    JSON.stringify({
+      type: 'result',
+      structured_output: { cards: [] },
+      usage: { input_tokens: 2, cache_creation_input_tokens: 5, output_tokens: 3 },
+    }),
+  );
+  assert.deepEqual(story, { cards: [] });
+  assert.deepEqual(usage, { inputTokens: 7, outputTokens: 3 });
+});
+
+test('passes on what went wrong in Claude Code', () => {
+  assert.throws(
+    () =>
+      readClaudeAnswer(
+        JSON.stringify({ type: 'result', is_error: true, result: 'Limit reached' }),
+      ),
+    /Limit reached/,
+  );
+});

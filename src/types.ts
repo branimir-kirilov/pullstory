@@ -32,14 +32,8 @@ export interface Ref {
   line: number;
 }
 
-export type Source =
-  | 'description'
-  | 'late in description'
-  | 'not in description';
-
 interface ReferencedCard {
   text: string;
-  source: Source;
   refs: Ref[];
 }
 
@@ -47,10 +41,14 @@ export interface SummaryCard extends ReferencedCard {
   type: 'summary';
 }
 
+export interface Change {
+  before: string;
+  after: string;
+}
+
 export interface ShowCard extends ReferencedCard {
   type: 'show';
-  before?: string;
-  after?: string;
+  change?: Change;
   note?: string;
 }
 
@@ -63,7 +61,7 @@ export interface GuessCard extends ReferencedCard {
 
 export interface DecideCard extends ReferencedCard {
   type: 'decide';
-  short: string;
+  commentTitle: string;
 }
 
 export interface EndCard {

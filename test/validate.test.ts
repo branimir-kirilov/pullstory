@@ -6,8 +6,8 @@ import { DIFF } from './fixture.ts';
 
 const files = parseDiff(DIFF);
 const refs = [{ file: 'src/price.ts', line: 4 }];
-const base = { text: 'Anna pays a fee.', source: 'description', refs };
-const summary = { type: 'summary', ...base };
+const base = { text: 'Anna pays a fee.', refs };
+const summary = { type: 'summary', text: 'A new fee.', refs };
 const guess = {
   type: 'guess',
   ...base,
@@ -15,7 +15,7 @@ const guess = {
   answer: 1,
   why: 'The fee is 2.',
 };
-const decide = { type: 'decide', ...base, short: 'A fee for all' };
+const decide = { type: 'decide', ...base, commentTitle: 'A fee for all' };
 const end = { type: 'end', text: 'Pay once.' };
 
 const check = (...cards: unknown[]) => checkStory({ cards, leftOut: [] }, files);
@@ -36,6 +36,20 @@ test('drops a card that points to a line outside the diff', () => {
 test('drops a card that points only to unchanged lines', () => {
   const old = { ...decide, refs: [{ file: 'src/price.ts', line: 2 }] };
   assert.match(check(summary, old, end).problems[0] ?? '', /no added line/);
+});
+
+test('keeps a change only when it has both values', () => {
+  const show = { type: 'show', ...base };
+  const change = { before: '10', after: '12' };
+  const both = check(summary, { ...show, change }, end).story.cards[1];
+  const half = check(summary, { ...show, change: { before: '10' } }, end);
+  assert.deepEqual(both, { ...show, change });
+  assert.deepEqual(half.story.cards[1], show);
+});
+
+test('drops a decision without a comment title', () => {
+  const { commentTitle: _, ...untitled } = decide;
+  assert.match(check(summary, untitled, end).problems[0] ?? '', /comment title/);
 });
 
 test('drops a guess whose answer is not an option', () => {

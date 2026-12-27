@@ -1,5 +1,5 @@
 import { isObject, type JsonObject } from './json.ts';
-import type { Card, FileDiff, LineKind, Ref, Source, Story } from './types.ts';
+import type { Card, Change, FileDiff, LineKind, Ref, Story } from './types.ts';
 
 export interface CheckedStory {
   story: Story;
@@ -10,25 +10,15 @@ type LineLookup = (ref: Ref) => LineKind | undefined;
 
 const MAX_WORDS = 45;
 const MAX_DECISIONS = 3;
-const SOURCES: readonly Source[] = [
-  'description',
-  'late in description',
-  'not in description',
-];
 
 const isText = (value: unknown): value is string =>
   typeof value === 'string' && value.trim() !== '';
 
-const isSource = (value: unknown): value is Source =>
-  SOURCES.some((source) => source === value);
-
 const isRef = (value: unknown): value is Ref =>
   isObject(value) && isText(value.file) && Number.isInteger(value.line);
 
-const optionalText = (raw: JsonObject, key: string): Record<string, string> => {
-  const value = raw[key];
-  return isText(value) ? { [key]: value } : {};
-};
+const isChange = (value: unknown): value is Change =>
+  isObject(value) && isText(value.before) && isText(value.after);
 
 export function lineLookup(files: readonly FileDiff[]): LineLookup {
   const kinds = new Map(
@@ -70,27 +60,26 @@ function readGuess(raw: JsonObject): {
 
 function readCard(raw: unknown, kindOf: LineLookup): Card {
   if (!isObject(raw) || !isText(raw.text)) throw new Error('it has no text');
-  const { type, text, source } = raw;
+  const { type, text } = raw;
   if (text.split(/\s+/).length > MAX_WORDS) throw new Error('it is too long');
   if (type === 'end') return { type, text };
-  if (!isSource(source)) throw new Error('it has no source');
 
-  const base = { text, source, refs: readRefs(raw.refs, kindOf) };
+  const base = { text, refs: readRefs(raw.refs, kindOf) };
   if (type === 'summary') return { type, ...base };
   if (type === 'guess') return { type, ...base, ...readGuess(raw) };
   if (type === 'decide') {
-    return { type, ...base, short: isText(raw.short) ? raw.short : text };
+    if (!isText(raw.commentTitle)) throw new Error('it has no comment title');
+    return { type, ...base, commentTitle: raw.commentTitle };
   }
   if (type === 'show') {
-    const hasBoth = isText(raw.before) && isText(raw.after);
+    const { change, note } = raw;
     return {
       type,
       ...base,
-      ...(hasBoth && {
-        ...optionalText(raw, 'before'),
-        ...optionalText(raw, 'after'),
+      ...(isChange(change) && {
+        change: { before: change.before, after: change.after },
       }),
-      ...optionalText(raw, 'note'),
+      ...(isText(note) && { note }),
     };
   }
   throw new Error(`"${String(type)}" is not a kind of card`);

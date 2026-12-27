@@ -3,7 +3,7 @@ import type { Card, PullRequest, Story } from './types.ts';
 function detailsOf(card: Card): string[] {
   if (card.type === 'show') {
     return [
-      ...(card.before ? [`${card.before} -> ${card.after}`] : []),
+      ...(card.change ? [`${card.change.before} -> ${card.change.after}`] : []),
       ...(card.note ? [card.note] : []),
     ];
   }
@@ -13,14 +13,16 @@ function detailsOf(card: Card): string[] {
       `Answer: ${card.options[card.answer]}. ${card.why}`,
     ];
   }
-  return card.type === 'decide' ? [`In short: ${card.short}`] : [];
+  if (card.type === 'decide') {
+    return ['Is this what you want?', `Comment title: ${card.commentTitle}`];
+  }
+  return [];
 }
 
 function printCard(card: Card, index: number): string {
-  const source = card.type === 'end' ? '' : ` (${card.source})`;
   const refs = card.type === 'end' ? [] : card.refs;
   return [
-    `${index + 1}. ${card.type.toUpperCase()}${source}`,
+    `${index + 1}. ${card.type.toUpperCase()}`,
     `   ${card.text}`,
     ...detailsOf(card).map((line) => `   ${line}`),
     ...refs.map(({ file, line }) => `   > ${file}:${line}`),

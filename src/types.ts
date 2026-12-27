@@ -75,3 +75,9 @@ export interface Story {
   cards: Card[];
   leftOut: string[];
 }
+
+export interface StoryPayload {
+  pullRequest: PullRequest;
+  codeLines: number;
+  story: Story;
+}

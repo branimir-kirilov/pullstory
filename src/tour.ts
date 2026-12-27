@@ -13,12 +13,23 @@ export interface CodeRef {
   lines?: LineRange;
 }
 
-export interface QuickCheck {
+export interface QuizCheck {
+  kind: 'quiz';
   question: string;
   options: string[];
   answer: number;
   why: string;
 }
+
+export interface FindLineCheck {
+  kind: 'find-line';
+  question: string;
+  code: KeyCode;
+  answer: number;
+  why: string;
+}
+
+export type Check = QuizCheck | FindLineCheck;
 
 export interface TourPart {
   title: string;
@@ -26,10 +37,11 @@ export interface TourPart {
   now: string;
   keyCode: KeyCode;
   code: CodeRef[];
-  check?: QuickCheck;
+  check?: Check;
 }
 
 export interface Tour {
+  title: string;
   summary: string;
   parts: TourPart[];
   tryByHand: string;

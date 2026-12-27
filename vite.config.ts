@@ -1,15 +1,23 @@
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, type Plugin, type ViteDevServer } from 'vite';
 
-const sampleStory = (): Plugin => ({
-  name: 'sample-story',
+const savedTour = process.env.PULLSTORY_TOUR;
+
+async function readTour(server: ViteDevServer): Promise<string> {
+  if (savedTour) return readFile(savedTour, 'utf8');
+  const { SAMPLE } = await server.ssrLoadModule('/sample-tour.ts');
+  return JSON.stringify(SAMPLE);
+}
+
+const tourForDevelopment = (): Plugin => ({
+  name: 'tour-for-development',
   configureServer(server) {
-    server.middlewares.use('/api/story', (_request, response, next) => {
-      server
-        .ssrLoadModule('/sample-story.ts')
-        .then(({ SAMPLE }) => {
+    server.middlewares.use('/api/tour', (_request, response, next) => {
+      readTour(server)
+        .then((tour) => {
           response.setHeader('Content-Type', 'application/json');
-          response.end(JSON.stringify(SAMPLE));
+          response.end(tour);
         })
         .catch(next);
     });
@@ -20,5 +28,5 @@ export default defineConfig({
   root: fileURLToPath(new URL('./page', import.meta.url)),
   server: { host: '127.0.0.1' },
   build: { outDir: '../dist/page', emptyOutDir: true },
-  plugins: [sampleStory()],
+  plugins: [tourForDevelopment()],
 });

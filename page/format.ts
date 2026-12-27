@@ -6,8 +6,11 @@ const KIND = /^\w+(\([^)]*\))?!?:\s*/;
 const TICKET_IN_FRONT = /^\[[A-Z]+-\d+\]\s*(-\s*)?/;
 const TICKET_AT_END = /\s*\([A-Z]+-\d+\)$/;
 
+export const countOf = (amount: number, unit: string): string =>
+  `${amount} ${unit}${amount === 1 ? '' : 's'}`;
+
 const count = (amount: number, unit: string): string =>
-  `${amount} ${unit}${amount === 1 ? '' : 's'} ago`;
+  `${countOf(amount, unit)} ago`;
 
 export function timeAgo(date: Date, now: Date): string {
   const passed = Math.max(MINUTE, now.getTime() - date.getTime());

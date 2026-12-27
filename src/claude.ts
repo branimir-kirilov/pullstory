@@ -1,6 +1,5 @@
 import { tmpdir } from 'node:os';
 import { isObject, parseJson } from './json.ts';
-import { PROMPT, STORY_SCHEMA } from './prompt.ts';
 import { run } from './run.ts';
 
 export interface ClaudeUsage {
@@ -8,12 +7,23 @@ export interface ClaudeUsage {
   outputTokens: number;
 }
 
+export interface ClaudeRequest {
+  prompt: string;
+  schema: object;
+  input: string;
+  model: string;
+}
+
 export interface ClaudeAnswer {
-  story: unknown;
+  answer: unknown;
   usage: ClaudeUsage;
 }
 
-const argumentsFor = (model: string): string[] => [
+const argumentsFor = ({
+  prompt,
+  schema,
+  model,
+}: ClaudeRequest): string[] => [
   '--print',
   '--safe-mode',
   '--strict-mcp-config',
@@ -25,9 +35,9 @@ const argumentsFor = (model: string): string[] => [
   '--model',
   model,
   '--system-prompt',
-  PROMPT,
+  prompt,
   '--json-schema',
-  JSON.stringify(STORY_SCHEMA),
+  JSON.stringify(schema),
 ];
 
 function usageOf(raw: unknown): ClaudeUsage {
@@ -42,24 +52,26 @@ function usageOf(raw: unknown): ClaudeUsage {
   };
 }
 
-export function readClaudeAnswer(answer: string): ClaudeAnswer {
-  const parsed = parseJson(answer, 'Claude Code');
+export function readClaudeAnswer(output: string): ClaudeAnswer {
+  const parsed = parseJson(output, 'Claude Code');
   const events: unknown[] = Array.isArray(parsed) ? parsed : [parsed];
   const result = events.filter(isObject).find(({ type }) => type === 'result');
   if (!result) throw new Error('Claude Code gave no result.');
   if (result.is_error || !isObject(result.structured_output)) {
     throw new Error(
-      `Claude Code wrote no story: ${String(result.result ?? result.subtype).slice(0, 500)}`,
+      `Claude Code gave no usable answer: ${String(result.result ?? result.subtype).slice(0, 500)}`,
     );
   }
-  return { story: result.structured_output, usage: usageOf(result.usage) };
+  return { answer: result.structured_output, usage: usageOf(result.usage) };
 }
 
 export async function askClaude(
-  input: string,
-  model: string,
+  request: ClaudeRequest,
 ): Promise<ClaudeAnswer> {
   return readClaudeAnswer(
-    await run('claude', argumentsFor(model), { input, cwd: tmpdir() }),
+    await run('claude', argumentsFor(request), {
+      input: request.input,
+      cwd: tmpdir(),
+    }),
   );
 }

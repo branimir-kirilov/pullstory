@@ -2,7 +2,7 @@
   "name": "pullstory",
   "version": "0.0.0",
   "private": true,
-  "description": "Turn a pull request into a short tap-through story",
+  "description": "Turn a pull request into a guided tour",
   "type": "module",
   "bin": {
     "pullstory": "dist/cli.js"
@@ -22,6 +22,8 @@
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "markdown-it": "^15.2.2",
+    "shiki": "^4.8.2",
     "typescript": "^5.9.0",
     "vite": "^8.4.6"
   }

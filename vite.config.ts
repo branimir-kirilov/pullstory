@@ -17,6 +17,9 @@ const tourForDevelopment = (): Plugin => ({
       response.statusCode = 501;
       response.end('The development page does not post to GitHub.');
     });
+    server.middlewares.use('/api/list', (_request, response) => {
+      response.end('null');
+    });
     server.middlewares.use('/api/tour', (_request, response, next) => {
       readTour(server)
         .then((tour) => {

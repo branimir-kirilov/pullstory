@@ -1,7 +1,9 @@
+import { isChoosable } from '../src/choosable.ts';
 import type { Snippet } from '../src/tour-payload.ts';
 import type { DiffLine } from '../src/types.ts';
 import { element } from './dom.ts';
 import { colorLines, type ColoredText } from './highlight.ts';
+import { afterReading } from './reading.ts';
 
 export interface LineChoice {
   answer: number;
@@ -46,7 +48,7 @@ function rowOf(line: DiffLine, code: HTMLElement, choice?: LineChoice): HTMLElem
   const { kind, newLine } = line;
   const number = element('span', { className: 'number' }, String(newLine ?? ''));
   const className = `row ${kind}`;
-  if (!choice || kind !== 'added' || newLine === null) {
+  if (!choice || newLine === null || !isChoosable(line)) {
     return element('span', { className }, number, code);
   }
   const { answer, pick, choose } = choice;
@@ -63,7 +65,7 @@ function rowOf(line: DiffLine, code: HTMLElement, choice?: LineChoice): HTMLElem
   );
   if (pick !== null && newLine === answer) row.dataset.result = 'right';
   else if (newLine === pick) row.dataset.result = 'wrong';
-  return row;
+  return afterReading(row);
 }
 
 async function paint(

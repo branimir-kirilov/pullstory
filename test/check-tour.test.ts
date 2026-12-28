@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { blocksIn, checkTour } from '../src/check-tour.ts';
+import { isChoosable } from '../src/choosable.ts';
 import { parseDiff } from '../src/diff.ts';
 import { DIFF } from './fixture.ts';
 
@@ -71,6 +72,25 @@ test('keeps the part when only its check or extra code is wrong', () => {
   assert.equal(problems.length, 2);
   assert.match(problems[0] ?? '', /made-up\.ts/);
   assert.match(problems[1] ?? '', /not an added line/);
+});
+
+test('drops a find-the-line check with fewer than three lines to choose', () => {
+  const code = { file, lines: { from: 3, to: 5 } };
+  const { tour, problems } = check({ ...part, check: { ...findLine, code } });
+  assert.equal(tour.parts[0]?.check, undefined);
+  assert.match(problems[0] ?? '', /too few lines/);
+});
+
+test('lets the reader choose old and new code, but no comments or brackets', () => {
+  const canChoose = (text: string, newLine: number | null = 1) =>
+    isChoosable({ kind: 'context', text, newLine });
+  for (const text of ["@OnEvent('paid')", '  return total;', '#count = 0;', '*ngIf']) {
+    assert.equal(canChoose(text), true, text);
+  }
+  for (const text of ['', '  });', '// why', ' * why', '/** why */', '# why']) {
+    assert.equal(canChoose(text), false, text);
+  }
+  assert.equal(canChoose('return total;', null), false);
 });
 
 test('drops a quiz without a usable answer', () => {

@@ -9,9 +9,9 @@ export type Step =
 
 export interface PartState {
   isRead: boolean;
-  isRevealed: boolean;
-  isAsking: boolean;
-  question: string;
+  looksGood: boolean;
+  isWriting: boolean;
+  comment: string;
   pick: number | null;
 }
 
@@ -25,15 +25,16 @@ export interface ReviewState {
 
 export interface TourState {
   at: number;
+  stepsRead: readonly number[];
   review: ReviewState;
   parts: PartState[];
 }
 
 export const NEW_PART: PartState = {
   isRead: false,
-  isRevealed: false,
-  isAsking: false,
-  question: '',
+  looksGood: false,
+  isWriting: false,
+  comment: '',
   pick: null,
 };
 
@@ -47,6 +48,7 @@ const NEW_REVIEW: ReviewState = {
 
 export const startState = (parts: readonly PartOnPage[]): TourState => ({
   at: 0,
+  stepsRead: [],
   review: NEW_REVIEW,
   parts: parts.map(() => NEW_PART),
 });
@@ -71,32 +73,33 @@ export const changePart = (
   ),
 });
 
-export const hasQuestion = (state: PartState | undefined): boolean =>
-  Boolean(state?.question.trim());
+export const hasComment = (state: PartState | undefined): boolean =>
+  Boolean(state?.comment.trim());
+
+export const isGood = (state: PartState | undefined): boolean =>
+  Boolean(state?.looksGood) && !hasComment(state);
 
 export const isSeen = (state: PartState | undefined): boolean =>
-  Boolean(state?.isRead) || hasQuestion(state);
+  Boolean(state?.isRead) || hasComment(state);
 
 export const isDone = (
   part: PartOnPage | undefined,
   state: PartState | undefined,
 ): boolean => isSeen(state) && (!part?.check || state?.pick !== null);
 
+export const isReading = ({ at, stepsRead }: TourState): boolean =>
+  !stepsRead.includes(at);
+
+export const afterReadingStep = (state: TourState): TourState => ({
+  ...state,
+  stepsRead: [...state.stepsRead, state.at],
+});
+
 export function canGoOn(step: Step | undefined, { parts }: TourState): boolean {
   if (!step || step.kind === 'finish') return false;
   if (step.kind === 'map') return true;
   const state = parts[step.part];
   return step.kind === 'part' ? isSeen(state) : state?.pick !== null;
-}
-
-export function hidesNow(parts: readonly PartOnPage[]): boolean[] {
-  return parts.reduce<boolean[]>(
-    (hidden, { check, before }) => [
-      ...hidden,
-      !check && Boolean(before) && !hidden.at(-1),
-    ],
-    [],
-  );
 }
 
 export function nextOpenStep(
@@ -123,8 +126,8 @@ export const afterPosting = (
   ...state,
   review: { ...NEW_REVIEW, posted },
   parts: state.parts.map((part) =>
-    hasQuestion(part)
-      ? { ...part, question: '', isAsking: false, isRead: true }
+    hasComment(part)
+      ? { ...part, comment: '', isWriting: false, isRead: true, looksGood: false }
       : part,
   ),
 });

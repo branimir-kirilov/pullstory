@@ -8,6 +8,7 @@ Read `TODO.md` and `docs/plan.md` before you plan or build something. `TODO.md` 
 
 | Command | What it does |
 | --- | --- |
+| `npm run story` | Lists the pull requests that wait for a review. Uses tokens only when one is opened for the first time |
 | `npm run story -- <PR>` | Writes a tour, or uses the saved one, and opens the page. Uses tokens the first time |
 | `npm run story -- <PR> --dry-run` | Shows how much would be sent. Costs nothing |
 | `npm run story -- <PR> --save <file>` | Writes a tour and saves it for the page. Uses tokens the first time |
@@ -22,9 +23,11 @@ Read `TODO.md` and `docs/plan.md` before you plan or build something. `TODO.md` 
 
 - `src/tour.ts`: the data that Claude writes. `src/tour-payload.ts`: the data that the page gets.
 - `page/tour-state.ts`: the rules of the tour, without the browser. `page/tour.ts` runs it. The `*-view.ts` files only draw.
+- `src/make-tour.ts` runs the steps above for one pull request. The server calls it when the page opens that pull request, and only once per run.
+- `page/review-list.ts`: the list of waiting pull requests, and the way between them. Each tour stays in memory, so its progress is kept.
 - `page/sample-tour.ts`: the made-up pull request. It goes through the same checks as a real one.
 - `src/server.ts` listens only on 127.0.0.1. Every request needs the secret of the run in its path and the right host name. The page can load only its own files. It can send one thing: a review, and only from the page itself.
-- `src/review.ts` turns the reader's questions into a GitHub review. The page sends the number of the part and the text; the server decides the file and the line. `src/github.ts` posts it with `gh`. Before an approval or a request for changes it makes sure that the pull request is still open and has no new commits.
+- `src/review.ts` turns the reader's comments on the parts into a GitHub review. The page sends the number of the part and the text; the server decides the file and the line. `src/github.ts` posts it with `gh`. Before an approval or a request for changes it makes sure that the pull request is still open and has no new commits.
 
 ## Rules
 

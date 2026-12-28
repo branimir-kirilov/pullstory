@@ -1,6 +1,10 @@
 const PATHS = {
   home: '<path d="M3 11 12 3l9 8"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/>',
   out: '<path d="M7 17 17 7M8 7h9v9"/>',
+  'pull-request':
+    '<circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M6 7.5v9M18 16.5V9a3 3 0 0 0-3-3h-4m3-3-3 3 3 3"/>',
+  inbox: '<path d="M3 13 6 4h12l3 9v7H3z"/><path d="M3 13h5l1.5 3h5l1.5-3h5"/>',
+  comment: '<path d="M4 4h16v12h-9l-4 4v-4H4z"/>',
   system:
     '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
   light:

@@ -2,23 +2,23 @@ import type { Verdict } from '../src/review.ts';
 import type { TourPayload } from '../src/tour-payload.ts';
 import { element } from './dom.ts';
 import { countOf } from './format.ts';
-import { reviewRequest } from './post-review.ts';
-import { askedParts, placeOf } from './questions.ts';
+import { reviewRequest } from './review-request.ts';
+import { commentedParts, placeOf } from './part-comments.ts';
 import type { ReviewState } from './tour-state.ts';
 import { unseenFiles, VERDICTS, whyOnlyComment } from './verdicts.ts';
-import type { TourView } from './views.ts';
+import type { ListLinks, TourView } from './views.ts';
 
 const CHOICES: readonly Verdict[] = ['approve', 'request-changes', 'comment'];
 
-function questionView(
+function commentView(
   { payload, state, actions }: TourView,
   index: number,
 ): HTMLElement {
   const part = payload.parts[index];
   const box = element('textarea', {
-    value: state.parts[index]?.question ?? '',
-    ariaLabel: `Question about ${part?.title ?? 'this part'}`,
-    oninput: () => actions.writeQuestion(index, box.value),
+    value: state.parts[index]?.comment ?? '',
+    ariaLabel: `Comment on ${part?.title ?? 'this part'}`,
+    oninput: () => actions.writeComment(index, box.value),
   });
   const remove = element(
     'button',
@@ -26,14 +26,14 @@ function questionView(
       type: 'button',
       className: 'link',
       onclick: () =>
-        actions.change(index, { question: '', isAsking: false, isRead: true }),
+        actions.change(index, { comment: '', isWriting: false, isRead: true }),
     },
     'Remove',
   );
   return element(
     'section',
-    { className: 'question' },
-    element('strong', {}, `Question: ${part?.title ?? ''}`),
+    { className: 'part-comment' },
+    element('strong', {}, `Comment: ${part?.title ?? ''}`),
     element('p', { className: 'small' }, part ? placeOf(part.keyCode) : ''),
     box,
     remove,
@@ -74,12 +74,12 @@ function verdictButtons({ payload, actions }: TourView): HTMLElement {
 }
 
 function effectOf({ payload, state }: TourView, verdict: Verdict): string {
-  const { message, questions } = reviewRequest(state, verdict);
+  const { message, comments } = reviewRequest(state, verdict);
   const { pullRequest, reviewer } = payload;
   const repository = new URL(pullRequest.url).pathname.split('/').slice(1, 3).join('/');
   const sent = [
     ...(message ? ['your message'] : []),
-    ...(questions.length ? [countOf(questions.length, 'question')] : []),
+    ...(comments.length ? [countOf(comments.length, 'comment')] : []),
   ].join(' and ');
   const unseen = verdict === 'approve' ? unseenFiles(payload) : 0;
   return [
@@ -128,7 +128,25 @@ function confirmView(view: TourView, verdict: Verdict): HTMLElement {
   );
 }
 
-export const postedView = ({ verdict, url }: NonNullable<ReviewState['posted']>): Node[] => [
+const goOnButton = (list: ListLinks): HTMLElement =>
+  element(
+    'div',
+    { className: 'actions single' },
+    element(
+      'button',
+      {
+        type: 'button',
+        className: 'button primary',
+        onclick: () => (list.hasNext() ? list.goToNext() : list.goToList()),
+      },
+      list.hasNext() ? 'Review the next PR' : 'Back to the list',
+    ),
+  );
+
+export const postedView = (
+  { verdict, url }: NonNullable<ReviewState['posted']>,
+  list: ListLinks | null,
+): Node[] => [
   element('h2', { role: 'status' }, VERDICTS[verdict].done),
   element(
     'a',
@@ -140,17 +158,18 @@ export const postedView = ({ verdict, url }: NonNullable<ReviewState['posted']>)
     },
     'See it on GitHub',
   ),
+  ...(list ? [goOnButton(list)] : []),
 ];
 
 export function reviewView(view: TourView): Node[] {
   const { state } = view;
   const { confirming, problem } = state.review;
-  const asked = askedParts(state);
+  const asked = commentedParts(state);
   return [
     element(
       'fieldset',
       { disabled: confirming !== null },
-      ...asked.map((index) => questionView(view, index)),
+      ...asked.map((index) => commentView(view, index)),
       messageView(view),
     ),
     ...(problem

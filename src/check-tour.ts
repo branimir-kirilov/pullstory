@@ -1,3 +1,4 @@
+import { isChoosable } from './choosable.ts';
 import { isObject, type JsonObject } from './json.ts';
 import type {
   Check,
@@ -23,6 +24,7 @@ interface Checked<T> {
 }
 
 const MAX_LINES_ON_CARD = 20;
+const MIN_LINES_TO_CHOOSE = 3;
 
 const isText = (value: unknown): value is string =>
   typeof value === 'string' && value.trim() !== '';
@@ -116,13 +118,15 @@ function readFindLine(
 ): FindLineCheck {
   const code = readKeyCode(raw.code, files);
   const { answer } = raw;
-  const added = blocksIn(findFile(code.file, files), code.lines)
+  const choices = blocksIn(findFile(code.file, files), code.lines)
     .flat()
-    .filter(({ kind }) => kind === 'added');
-  if (added.length < 2) throw new Error('it has only one line to choose');
+    .filter(isChoosable);
+  if (choices.length < MIN_LINES_TO_CHOOSE) {
+    throw new Error('it has too few lines to choose from');
+  }
   if (
     typeof answer !== 'number' ||
-    !added.some(({ newLine }) => newLine === answer)
+    !choices.some(({ kind, newLine }) => kind === 'added' && newLine === answer)
   ) {
     throw new Error('its answer is not an added line of its code');
   }

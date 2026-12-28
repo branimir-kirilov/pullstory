@@ -1,7 +1,9 @@
 import type { CheckOnPage, FindLineOnPage } from '../src/tour-payload.ts';
 import type { QuizCheck } from '../src/tour.ts';
 import { codeView } from './code-view.ts';
+import { commentBox } from './comment-box.ts';
 import { element } from './dom.ts';
+import { afterReading } from './reading.ts';
 import type { PartView } from './views.ts';
 
 type Choose = (pick: number) => void;
@@ -24,7 +26,7 @@ function optionsView(
     );
     if (pick !== null && index === answer) button.dataset.result = 'right';
     else if (index === pick) button.dataset.result = 'wrong';
-    return button;
+    return afterReading(button);
   });
   return element('div', { className: 'actions single' }, ...buttons);
 }
@@ -48,7 +50,17 @@ const resultView = ({ answer, why }: CheckOnPage, pick: number): HTMLElement =>
     why,
   );
 
-export function checkView({ index, part, partState, actions }: PartView): Node[] {
+function answeredView(view: PartView, check: CheckOnPage, pick: number): Node[] {
+  const { add, box } = commentBox(view);
+  return [
+    resultView(check, pick),
+    element('div', { className: 'actions single' }, add),
+    box,
+  ];
+}
+
+export function checkView(view: PartView): Node[] {
+  const { index, part, partState, actions } = view;
   const { check, title } = part;
   if (!check) return [];
   const { pick } = partState;
@@ -60,6 +72,6 @@ export function checkView({ index, part, partState, actions }: PartView): Node[]
     ...(check.kind === 'quiz'
       ? [optionsView(check, pick, choose)]
       : linesView(check, pick, choose)),
-    ...(pick === null ? [] : [resultView(check, pick)]),
+    ...(pick === null ? [] : answeredView(view, check, pick)),
   ];
 }

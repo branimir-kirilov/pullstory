@@ -36,15 +36,17 @@ test('uses the login when the author has no name', () => {
   assert.equal(author.name, 'anna');
 });
 
-test('reads the answer and counts all input tokens', () => {
-  const { answer, usage } = readClaudeAnswer(
+test('reads the answer and the model, and counts all input tokens', () => {
+  const { answer, models, usage } = readClaudeAnswer(
     JSON.stringify({
       type: 'result',
       structured_output: { cards: [] },
       usage: { input_tokens: 2, cache_creation_input_tokens: 5, output_tokens: 3 },
+      modelUsage: { 'claude-example-1': { inputTokens: 7 } },
     }),
   );
   assert.deepEqual(answer, { cards: [] });
+  assert.deepEqual(models, ['claude-example-1']);
   assert.deepEqual(usage, { inputTokens: 7, outputTokens: 3 });
 });
 

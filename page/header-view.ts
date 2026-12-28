@@ -14,10 +14,8 @@ export interface Header {
   show: (position: string, isHome: boolean) => void;
 }
 
-const statusOf = ({ number, createdAt, state }: PullRequest): string => {
-  const opened = `PR ${number}, opened ${timeAgo(new Date(createdAt), new Date())}`;
-  return state === 'OPEN' ? opened : `${opened}, ${state.toLowerCase()}`;
-};
+const statusOf = ({ number, createdAt }: PullRequest): string =>
+  `PR ${number}, opened ${timeAgo(new Date(createdAt), new Date())}`;
 
 export function createHeader(
   pullRequest: PullRequest,

@@ -1,13 +1,13 @@
 import type { PartOnPage } from '../src/tour-payload.ts';
 import { element } from './dom.ts';
 import { countOf, formatNumber } from './format.ts';
-import { hasQuestion, isDone, isSeen, type PartState } from './tour-state.ts';
+import { hasComment, isDone, isGood, isSeen, type PartState } from './tour-state.ts';
 import type { TourView } from './views.ts';
 
 function progressOf(part: PartOnPage, state: PartState | undefined): string {
   const mark = isDone(part, state) ? '\u2713 ' : '';
-  if (hasQuestion(state)) return `${mark}Question asked`;
-  if (mark) return `${mark}Done`;
+  if (hasComment(state)) return `${mark}Commented`;
+  if (mark) return `${mark}${isGood(state) ? 'Looks good' : 'Done'}`;
   return isSeen(state) ? 'Check left' : countOf(part.files.length, 'file');
 }
 

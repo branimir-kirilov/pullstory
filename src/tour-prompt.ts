@@ -16,7 +16,7 @@ The tour has:
 - "tryByHand": one thing to try, with the steps and what to look at, at most 35 words. The pull request may be merged already, so don't say "before merging".
 
 Each part has:
-- "title": the new behavior as a short statement, at most 8 words, such as "A bill can be split only once".
+- "title": the new behavior as a short statement, at most 8 words, such as "A guest can split a bill only once".
 - "before": what happened until now, at most 25 words. For a fix, this is the problem that people had. When something new is added, it is what people had to do without. Leave it out only when the change says nothing about that.
 - "now": what happens now, in one or two sentences, at most 30 words. Tell the one thing that matters most, and who it applies to if that is not everybody. Leave out the special cases: the reader finds them in the code. No error codes, status numbers or field names.
 - "keyCode": the lines that make the change happen, 3 to 14 lines of one file. The reader sees them right below "now", so they must prove it: somebody who doesn't know the code must be able to match the words in "now" with these lines. When several places do the work, choose the one that reads most easily. Choose the condition, the calculation or the call that decides, not an import, a type, a comment or a function's name. The line that decides must itself be added or removed. When it was there before, the pull request didn't bring that behavior: show the line that did change, and write "title" and "now" about what it changes.
@@ -29,7 +29,14 @@ There are two kinds of check:
 In both, the reader must be able to work out the answer from the code of the part. "question" has at most 35 words. "why" explains the answer in one or two sentences, at most 30 words.
 
 Rules:
-- Use short sentences and simple words. Write about what people or the system do. Use a name from the code only when the reader needs it to follow the code.
+- Write every text in ASD-STE100 Simplified Technical English, also the questions, the options and "why":
+  - Put one fact in one sentence. A sentence has at most 20 words.
+  - Use the active voice, and say who or what does the action.
+  - Use the simple present for what happens now, and the simple past for what happened before.
+  - Use common words with one clear meaning. Use the same word for the same thing in the full tour.
+  - Don't use idioms, phrasal verbs, contractions, or more than three nouns in a row. Don't leave out "the" or "a".
+  - The name of a thing in the product or in the code stays as it is.
+- Write about what people or the system do. Use a name from the code only when the reader needs it to follow the code.
 - Don't invent people, prices or results. A quiz may use example numbers when the code shows how to calculate the answer.
 - Files and line numbers must be exactly as shown. "from" and "to" are both numbered lines. In "keyCode", keep them in one block, with no "..." between them.
 - State only what the code shows. No "might", "probably" or "should".

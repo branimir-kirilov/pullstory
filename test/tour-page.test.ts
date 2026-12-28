@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { unseenFiles, whatIsMissing, whyOnlyComment } from '../page/verdicts.ts';
-import { reviewRequest } from '../page/post-review.ts';
+import { finishedNote, unseenFiles, whatIsMissing, whyOnlyComment } from '../page/verdicts.ts';
+import { opinionOf } from '../page/part-comments.ts';
+import { reviewRequest } from '../page/review-request.ts';
 import { SAMPLE, SAMPLE_CHECKED } from '../page/sample-tour.ts';
 import {
   afterPosting,
+  afterReadingStep,
   canGoOn,
   changePart,
   changeReview,
-  hidesNow,
+  isReading,
   nextOpenStep,
   startState,
   stepsOf,
@@ -36,10 +38,17 @@ test('goes on only after the reader has responded', () => {
   assert.equal(canGoOn(steps[0], start), true);
   assert.equal(canGoOn(part, start), false);
   assert.equal(canGoOn(part, changePart(start, 0, { isRead: true })), true);
-  assert.equal(canGoOn(part, changePart(start, 0, { question: 'Why?' })), true);
-  assert.equal(canGoOn(part, changePart(start, 0, { question: '  ' })), false);
+  assert.equal(canGoOn(part, changePart(start, 0, { comment: 'Why?' })), true);
+  assert.equal(canGoOn(part, changePart(start, 0, { comment: '  ' })), false);
   assert.equal(canGoOn(check, start), false);
   assert.equal(canGoOn(check, changePart(start, 1, { pick: 0 })), true);
+});
+
+test('gives time to read each step once', () => {
+  const read = afterReadingStep({ ...start, at: 1 });
+  assert.equal(isReading({ ...start, at: 1 }), true);
+  assert.equal(isReading(read), false);
+  assert.equal(isReading({ ...read, at: 2 }), true);
 });
 
 test('finds what is still open', () => {
@@ -55,25 +64,13 @@ test('finds what is still open', () => {
   assert.equal(nextOpenStep(steps, parts, all), -1);
 });
 
-test('never hides two parts in a row, or one that has a check', () => {
-  const [plain, checked] = parts;
-  assert.ok(plain && checked);
-  assert.deepEqual(hidesNow([plain, plain, plain, checked, plain]), [
-    true,
-    false,
-    true,
-    false,
-    true,
-  ]);
-});
-
-test('sends the questions with their part, and the message', () => {
-  const asked = changePart(start, 1, { question: ' Why once? ' });
+test('sends the comments with their part, and the message', () => {
+  const asked = changePart(start, 1, { comment: ' Why once? ' });
   const state = changeReview(asked, { message: ' Hi ' });
   assert.deepEqual(reviewRequest(state, 'comment'), {
     verdict: 'comment',
     message: 'Hi',
-    questions: [{ part: 1, text: 'Why once?' }],
+    comments: [{ part: 1, text: 'Why once?' }],
   });
 });
 
@@ -91,8 +88,15 @@ test('offers only a comment on an own or a finished pull request', () => {
   );
 });
 
+test('says when the pull request is merged or closed', () => {
+  const { pullRequest } = SAMPLE;
+  assert.equal(finishedNote(pullRequest), null);
+  assert.match(finishedNote({ ...pullRequest, state: 'MERGED' }) ?? '', /already merged/);
+  assert.match(finishedNote({ ...pullRequest, state: 'CLOSED' }) ?? '', /already closed/);
+});
+
 test('needs a reason to request changes, and none to approve', () => {
-  const empty = { message: '', questions: [] };
+  const empty = { message: '', comments: [] };
   assert.equal(whatIsMissing({ verdict: 'approve', ...empty }), null);
   assert.ok(whatIsMissing({ verdict: 'request-changes', ...empty }));
   assert.ok(whatIsMissing({ verdict: 'comment', ...empty }));
@@ -102,12 +106,24 @@ test('counts the files that the tour did not show', () => {
   assert.equal(unseenFiles(SAMPLE), 21);
 });
 
-test('clears the questions after posting, and remembers what was sent', () => {
-  const asked = changePart(start, 1, { question: 'Why?' });
+test('sums up what the reader thinks of the parts', () => {
+  const good = { isRead: true, looksGood: true };
+  const first = changePart(start, 0, good);
+  assert.equal(opinionOf(first), '1 of 3 parts looks good');
+  const all = changePart(changePart(first, 1, good), 2, good);
+  assert.equal(opinionOf(all), '3 of 3 parts look good');
+  const commented = changePart(all, 1, { comment: 'Why?' });
+  assert.equal(opinionOf(commented), '2 of 3 parts look good, 1 has a comment');
+  const posted = { verdict: 'comment', url: 'https://github.com/x' } as const;
+  assert.equal(opinionOf(afterPosting(commented, posted)), '2 of 3 parts look good');
+});
+
+test('clears the comments after posting, and remembers what was sent', () => {
+  const asked = changePart(start, 1, { comment: 'Why?' });
   const posted = { verdict: 'approve', url: 'https://github.com/x' } as const;
   const after = afterPosting(changeReview(asked, { message: 'Hi' }), posted);
   assert.equal(after.review.message, '');
   assert.deepEqual(after.review.posted, posted);
-  assert.equal(after.parts[1]?.question, '');
+  assert.equal(after.parts[1]?.comment, '');
   assert.equal(after.parts[1]?.isRead, true);
 });

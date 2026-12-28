@@ -13,12 +13,38 @@ export interface FileDiff {
 
 export type FileKind = 'code' | 'tests' | 'docs' | 'generated';
 
+export type CheckResult = 'passed' | 'failed' | 'running';
+
+export interface WaitingPullRequest {
+  number: number;
+  url: string;
+  title: string;
+  repository: string;
+  author: string;
+  createdAt: string;
+  isDraft: boolean;
+  additions: number;
+  deletions: number;
+  comments: number;
+  checks: CheckResult | null;
+}
+
+export interface Account {
+  login: string;
+  name: string;
+}
+
+export interface WaitingList {
+  account: Account;
+  pullRequests: WaitingPullRequest[];
+}
+
 export interface PullRequest {
   number: number;
   url: string;
   title: string;
   description: string;
-  author: { login: string; name: string };
+  author: Account;
   createdAt: string;
   state: string;
   headSha: string;

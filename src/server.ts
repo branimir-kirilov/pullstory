@@ -8,14 +8,19 @@ import {
 } from 'node:http';
 import { extname, join, relative, sep } from 'node:path';
 import { parseJson } from './json.ts';
+import { openOnce } from './open-once.ts';
 import { readBody } from './read-body.ts';
 import {
   readReviewRequest,
   toGitHubReview,
   type GitHubReview,
+  type ReviewListing,
   type PostedReview,
+  type Verdict,
 } from './review.ts';
+import { reasonOf } from './say.ts';
 import type { TourPayload } from './tour-payload.ts';
+import type { WaitingList } from './types.ts';
 
 export interface PageFile {
   body: Buffer;
@@ -26,11 +31,16 @@ export type Page = ReadonlyMap<string, PageFile>;
 
 export interface TourServerOptions {
   page: Page;
-  payload: TourPayload;
-  post: (review: GitHubReview) => Promise<PostedReview>;
+  waiting: WaitingList | null;
+  open: (index: number) => Promise<TourPayload>;
+  post: (payload: TourPayload, review: GitHubReview) => Promise<PostedReview>;
 }
 
-type Route = (request: IncomingMessage, response: ServerResponse) => Promise<void>;
+type Route = (
+  request: IncomingMessage,
+  response: ServerResponse,
+  index: number,
+) => Promise<void>;
 
 export interface TourServer {
   url: string;
@@ -38,6 +48,7 @@ export interface TourServer {
 }
 
 const HOST = '127.0.0.1';
+const TOUR_CALL = /^api\/(tour|review)\/(\d{1,3})$/;
 const JSON_TYPE = 'application/json; charset=utf-8';
 
 const TYPES: Record<string, string> = {
@@ -108,20 +119,39 @@ const answerJson = (response: ServerResponse, value: unknown): void =>
     type: JSON_TYPE,
   });
 
-function createReviewRoute({ payload, post }: TourServerOptions): Route {
-  let isPosting = false;
-  return async (request, response) => {
-    if (isPosting) return refuse(response, 409, 'The review is already on its way.');
-    isPosting = true;
+type Verdicts = Map<number, Verdict>;
+
+function createTourRoute({ open }: Pick<TourServerOptions, 'open'>): Route {
+  return async (_request, response, index) => {
+    try {
+      answerJson(response, await open(index));
+    } catch (error) {
+      refuse(response, 422, reasonOf(error));
+    }
+  };
+}
+
+function createReviewRoute(
+  { open, post }: Pick<TourServerOptions, 'open' | 'post'>,
+  verdicts: Verdicts,
+): Route {
+  const posting = new Set<number>();
+  return async (request, response, index) => {
+    if (posting.has(index)) {
+      return refuse(response, 409, 'The review is already on its way.');
+    }
+    posting.add(index);
     try {
       const raw = parseJson(await readBody(request), 'The page');
-      const review = toGitHubReview(payload, readReviewRequest(raw, payload));
-      answerJson(response, await post(review));
+      const payload = await open(index);
+      const review = readReviewRequest(raw, payload);
+      const posted = await post(payload, toGitHubReview(payload, review));
+      verdicts.set(index, review.verdict);
+      answerJson(response, posted);
     } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error);
-      refuse(response, 422, reason);
+      refuse(response, 422, reasonOf(error));
     } finally {
-      isPosting = false;
+      posting.delete(index);
     }
   };
 }
@@ -149,9 +179,20 @@ const comesFromPage = (
 export async function startServer(
   options: TourServerOptions,
 ): Promise<TourServer> {
-  const { page, payload } = options;
+  const { page, waiting, post } = options;
+  const open = openOnce(options.open);
+  const verdicts: Verdicts = new Map();
   const root = `/${randomBytes(24).toString('base64url')}/`;
-  const postRoute = createReviewRoute(options);
+  const tourRoute = createTourRoute({ open });
+  const reviewRoute = createReviewRoute({ open, post }, verdicts);
+  const listed = (): ReviewListing | null =>
+    waiting && {
+      account: waiting.account,
+      pullRequests: waiting.pullRequests.map((item, index) => ({
+        ...item,
+        verdict: verdicts.get(index) ?? null,
+      })),
+    };
   let address = '';
 
   const server = createServer((request, response) => {
@@ -160,12 +201,20 @@ export async function startServer(
       return refuse(response, 403, 'Open the address that pullstory printed.');
     }
     const name = path.slice(root.length) || 'index.html';
-    if (request.method === 'POST' && name === 'api/review') {
-      if (comesFromPage(request, address)) return void postRoute(request, response);
+    const [, call, place] = TOUR_CALL.exec(name) ?? [];
+    const index = Number(place);
+    if (call && index >= (waiting?.pullRequests.length ?? 1)) {
+      return refuse(response, 404, 'Not found.');
+    }
+    if (request.method === 'POST' && call === 'review') {
+      if (comesFromPage(request, address)) {
+        return void reviewRoute(request, response, index);
+      }
       return refuse(response, 403, 'Only the page can post a review.');
     }
     if (request.method !== 'GET') return refuse(response, 405, 'Not allowed.');
-    if (name === 'api/tour') return answerJson(response, payload);
+    if (name === 'api/list') return answerJson(response, listed());
+    if (call === 'tour') return void tourRoute(request, response, index);
     const file = page.get(name);
     return file ? answer(response, 200, file) : refuse(response, 404, 'Not found.');
   });

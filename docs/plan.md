@@ -6,20 +6,20 @@ What is done and what comes next is in `TODO.md`.
 
 ## The review list (the owner's idea)
 
-`pullstory` without a pull request gathers all open ones that wait for the reader's review and shows them as a todo list. The reader goes through them in one sitting, and approves and writes a message after each one.
+`pullstory` without a pull request gathers all open ones that wait for the reader's review and shows them as a todo list, the oldest first. The reader goes through them in one sitting.
 
-Suggested, not decided:
-- Find them with `gh search prs --review-requested=@me --state=open`. No tokens.
-- Write a tour when its pull request is opened, or one ahead, never all at once.
-- The review step shows the message, the questions, and the choice between approve, comment and request changes.
-- Approve only the commit that the tour was made from. When there are new commits, say so and offer a new tour.
+- One GraphQL call through `gh` finds them, with their size, checks and number of comments. It costs no tokens.
+- The rows look like GitHub's own, because reviewers know them. They are in the same card as the tour, so that nothing jumps between the two.
+- A tour is written only when its pull request is opened, never all at once.
+- Going back to the list keeps the progress in each tour until the page is closed.
+- GitHub takes a pull request off the list after the review, so the next run starts without it.
 
 ## Ideas for later
 
 - `--lock`: hard to leave until the review is done. There is always a visible way out.
 - `--brainrot`: a moving game strip to keep attention. Our own endless runner, no footage or assets of existing games. It stops when the reader has to think.
-- Reward finishing, opening the code and asking questions. Never reward speed or approving.
-- Other agents than Claude Code, saved history, swiping between pull requests.
+- Reward finishing, opening the code and commenting. Never reward speed or approving.
+- Saved history, swiping between pull requests.
 
 ## Decisions and why
 
@@ -27,8 +27,13 @@ Suggested, not decided:
 - **A part is a change in behavior,** with its code from all files. Not a file, folder or layer.
 - **The description is only context.** The tour doesn't judge whether it is complete.
 - **It is not a bug finder.** It never calls a change safe, correct or good.
-- **No skip button.** "Next" appears after the reader responded: got it, asked, or answered.
-- **"What changed? Tap to see"** is only on parts without a check, and never on two in a row. No timers.
+- **No skip button.** "Next" appears after the reader responded: looks good, commented, or answered.
+- **"Looks good" on a part, not "Approve".** GitHub can only approve the whole pull request. The last card counts the parts that look good, and that count is not sent.
+- **Find the line: every line of code can be tapped,** old and new, except comments and brackets. When only new lines could be tapped, there was sometimes one, and it gave the answer away. A check with fewer than three choices is dropped.
+- **Five seconds to read.** "Looks good" and the answers of a check work only after 5 seconds, the first time. They look normal; an early click shakes the button and shows the time left on it. A comment is possible at once. Space and Enter go on when there is only one way forward.
+- **A comment is also possible after a check,** because the reader may not agree with the answer. It is the same comment as the one on the part.
+- **The tour uses ASD-STE100 Simplified Technical English.** Short sentences, active voice, one word for one thing.
+- **Nothing is hidden behind a tap.** "What changed? Tap to see" was one more click and taught nothing.
 - **Wrong answers are red, right ones green,** with the words "Your answer" and "Right answer".
 - **The review is on the last card,** with a button for each verdict. A separate "Check my review" window was unclear. Each button asks to confirm in place, and says where the review goes, from which account, and how many files the tour did not show.
 - **Requesting changes needs a message.** The author has to know what to change.

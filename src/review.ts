@@ -1,17 +1,27 @@
 import { isObject } from './json.ts';
 import type { Snippet, TourPayload } from './tour-payload.ts';
+import type { Account, WaitingPullRequest } from './types.ts';
 
-export interface Question {
+export interface PartComment {
   part: number;
   text: string;
 }
 
 export type Verdict = 'comment' | 'approve' | 'request-changes';
 
+export interface ListedPullRequest extends WaitingPullRequest {
+  verdict: Verdict | null;
+}
+
+export interface ReviewListing {
+  account: Account;
+  pullRequests: ListedPullRequest[];
+}
+
 export interface ReviewRequest {
   verdict: Verdict;
   message: string;
-  questions: Question[];
+  comments: PartComment[];
 }
 
 type ReviewEvent = 'COMMENT' | 'APPROVE' | 'REQUEST_CHANGES';
@@ -51,14 +61,14 @@ function readText(raw: unknown): string {
   return text;
 }
 
-function readQuestion(raw: unknown, partCount: number): Question {
-  if (!isObject(raw)) throw new Error('A question is not readable.');
+function readComment(raw: unknown, partCount: number): PartComment {
+  if (!isObject(raw)) throw new Error('A comment is not readable.');
   const part = Number(raw.part);
   if (!Number.isInteger(part) || part < 0 || part >= partCount) {
-    throw new Error('A question belongs to no part.');
+    throw new Error('A comment belongs to no part.');
   }
   const text = readText(raw.text);
-  if (!text) throw new Error('A question is empty.');
+  if (!text) throw new Error('A comment is empty.');
   return { part, text };
 }
 
@@ -66,38 +76,38 @@ export function readReviewRequest(
   raw: unknown,
   { parts }: TourPayload,
 ): ReviewRequest {
-  if (!isObject(raw) || !Array.isArray(raw.questions)) {
+  if (!isObject(raw) || !Array.isArray(raw.comments)) {
     throw new Error('The review is not readable.');
   }
   const { verdict } = raw;
   if (!isVerdict(verdict)) throw new Error('The review has no verdict.');
   const message = readText(raw.message);
-  const questions = raw.questions.map((question) =>
-    readQuestion(question, parts.length),
+  const comments = raw.comments.map((comment) =>
+    readComment(comment, parts.length),
   );
-  if (verdict === 'comment' && !message && questions.length === 0) {
+  if (verdict === 'comment' && !message && comments.length === 0) {
     throw new Error('The review is empty.');
   }
   if (verdict === 'request-changes' && !message) {
     throw new Error('Say what has to change.');
   }
-  return { verdict, message, questions };
+  return { verdict, message, comments };
 }
 
 export function toGitHubReview(
   { pullRequest, parts }: TourPayload,
-  { verdict, message, questions }: ReviewRequest,
+  { verdict, message, comments }: ReviewRequest,
 ): GitHubReview {
-  const comments = questions.map(({ part, text }) => {
+  const lines = comments.map(({ part, text }) => {
     const keyCode = parts[part]?.keyCode;
     const line = keyCode ? commentLine(keyCode) : null;
-    if (!keyCode || line === null) throw new Error('A question has no line.');
+    if (!keyCode || line === null) throw new Error('A comment has no line.');
     return { path: keyCode.file, line, side: 'RIGHT' as const, body: text };
   });
   return {
     commit_id: pullRequest.headSha,
     event: EVENTS[verdict],
     body: message,
-    comments,
+    comments: lines,
   };
 }

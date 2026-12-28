@@ -2,26 +2,17 @@
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { cachePath, readCache, writeCache } from './cache.ts';
-import { checkTour, type CheckedTour } from './check-tour.ts';
-import { askClaude } from './claude.ts';
-import { countAdded, parseDiff } from './diff.ts';
-import {
-  fetchDiff,
-  fetchLogin,
-  fetchPullRequest,
-  postReview,
-  toGhArgument,
-} from './github.ts';
+import { postReview } from './github.ts';
+import { makeTour, readSource, type TourOptions } from './make-tour.ts';
 import { openBrowser } from './open-browser.ts';
 import { printTour } from './print-tour.ts';
-import { readPage, startServer, type Page } from './server.ts';
-import { buildStoryInput, codeFiles } from './story-input.ts';
-import { buildPayload, type TourPayload } from './tour-payload.ts';
-import { TOUR_PROMPT, TOUR_SCHEMA } from './tour-prompt.ts';
-import type { FileDiff, PullRequest } from './types.ts';
+import { reasonOf, say } from './say.ts';
+import { readPage, startServer, type TourServerOptions } from './server.ts';
+import { fetchWaiting } from './waiting.ts';
 
-const USAGE = `Usage: pullstory <pull request number or link> [options]
+const USAGE = `Usage: pullstory [pull request number or link] [options]
+
+Without a pull request it lists the ones that wait for your review.
 
   --model <name>  The Claude model. Default: sonnet
   --fresh         Write the tour again, also when it is saved
@@ -31,17 +22,6 @@ const USAGE = `Usage: pullstory <pull request number or link> [options]
   --no-open       Don't open the browser`;
 
 const PAGE_FOLDER = fileURLToPath(new URL('../dist/page', import.meta.url));
-
-interface Source {
-  pullRequest: PullRequest;
-  code: FileDiff[];
-  input: string;
-}
-
-const say = (text: string): void => void process.stderr.write(`${text}\n`);
-
-const reasonOf = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
 
 const readArguments = () =>
   parseArgs({
@@ -57,61 +37,13 @@ const readArguments = () =>
     },
   });
 
-async function readSource(reference: string): Promise<Source> {
-  const argument = toGhArgument(reference);
-  const pullRequest = await fetchPullRequest(argument);
-  const diff = await fetchDiff(argument);
-  const files = parseDiff(diff);
-  const code = codeFiles(files);
-  const input = buildStoryInput(pullRequest, files);
-  const codeLines = code.reduce((sum, file) => sum + countAdded(file), 0);
-  say(
-    `PR ${pullRequest.number}: ${pullRequest.additions} added lines, ${codeLines} of them code. The tour needs ${Math.round(input.length / 1000)} KB of its ${Math.round(diff.length / 1000)} KB.`,
-  );
-  return { pullRequest, code, input };
-}
-
-async function writeTour(input: string, model: string): Promise<unknown> {
-  say('Claude is reading the code...');
-  const { answer, usage } = await askClaude({
-    prompt: TOUR_PROMPT,
-    schema: TOUR_SCHEMA,
-    input,
-    model,
-  });
-  say(`Tokens: ${usage.inputTokens} in, ${usage.outputTokens} out.`);
-  return answer;
-}
-
-async function loadTour(
-  { pullRequest, code, input }: Source,
-  { model, fresh }: { model: string; fresh: boolean },
-): Promise<CheckedTour> {
-  const path = cachePath(
-    TOUR_PROMPT,
-    JSON.stringify(TOUR_SCHEMA),
-    model,
-    pullRequest.url,
-    input,
-  );
-  const saved = fresh ? null : await readCache(path);
-  if (saved) say('Using the saved tour. Nothing is sent to Claude.');
-  const answer = saved ?? (await writeTour(input, model));
-  if (!saved) await writeCache(path, answer);
-  const checked = checkTour(answer, code);
-  checked.problems.forEach(say);
-  return checked;
-}
-
-async function showTour(
-  page: Page,
-  payload: TourPayload,
+async function showPage(
+  options: Omit<TourServerOptions, 'post'>,
   opensBrowser: boolean,
 ): Promise<void> {
   const { url } = await startServer({
-    page,
-    payload,
-    post: (review) => postReview(payload.pullRequest, review),
+    ...options,
+    post: ({ pullRequest }, review) => postReview(pullRequest, review),
   });
   process.stdout.write(`${url}\n`);
   say('Press Ctrl+C to stop.');
@@ -121,28 +53,46 @@ async function showTour(
   );
 }
 
+async function showList(options: TourOptions, opensBrowser: boolean): Promise<void> {
+  const page = await readPage(PAGE_FOLDER);
+  const waiting = await fetchWaiting();
+  const { account, pullRequests } = waiting;
+  say(`Signed in to GitHub as ${account.login}.`);
+  if (pullRequests.length === 0) return say('No pull request waits for your review.');
+  const open = async (index: number) => {
+    const item = pullRequests[index];
+    if (!item) throw new Error('This pull request is not in the list.');
+    const { payload } = await makeTour(await readSource(item.url), options);
+    return payload;
+  };
+  await showPage({ page, waiting, open }, opensBrowser);
+}
+
 async function main(): Promise<void> {
   const { values, positionals } = readArguments();
   const [reference] = positionals;
+  const isTextOnly = values.print || Boolean(values.save) || values['dry-run'];
   if (values.help) return void process.stdout.write(`${USAGE}\n`);
-  if (!reference || positionals.length > 1) throw new Error(USAGE);
+  if (positionals.length > 1 || (!reference && isTextOnly)) throw new Error(USAGE);
+  if (!reference) return showList(values, !values['no-open']);
 
-  const showsPage = !values.print && !values.save && !values['dry-run'];
-  const page = showsPage ? await readPage(PAGE_FOLDER) : null;
+  const page = isTextOnly ? null : await readPage(PAGE_FOLDER);
   const source = await readSource(reference);
   if (values['dry-run']) return;
 
-  const { pullRequest, code } = source;
-  const reviewer = await fetchLogin(pullRequest);
-  const checked = await loadTour(source, values);
-  const payload = buildPayload(pullRequest, reviewer, checked, code);
+  const { checked, payload } = await makeTour(source, values);
   if (values.save) {
     await writeFile(values.save, JSON.stringify(payload), { mode: 0o600 });
   }
   if (values.print) {
-    process.stdout.write(`${printTour(pullRequest, checked, code)}\n`);
+    process.stdout.write(`${printTour(source.pullRequest, checked, source.code)}\n`);
   }
-  if (page) await showTour(page, payload, !values['no-open']);
+  if (page) {
+    await showPage(
+      { page, waiting: null, open: async () => payload },
+      !values['no-open'],
+    );
+  }
 }
 
 try {

@@ -16,6 +16,7 @@ export interface ClaudeRequest {
 
 export interface ClaudeAnswer {
   answer: unknown;
+  models: string[];
   usage: ClaudeUsage;
 }
 
@@ -62,7 +63,11 @@ export function readClaudeAnswer(output: string): ClaudeAnswer {
       `Claude Code gave no usable answer: ${String(result.result ?? result.subtype).slice(0, 500)}`,
     );
   }
-  return { answer: result.structured_output, usage: usageOf(result.usage) };
+  return {
+    answer: result.structured_output,
+    models: isObject(result.modelUsage) ? Object.keys(result.modelUsage) : [],
+    usage: usageOf(result.usage),
+  };
 }
 
 export async function askClaude(

@@ -7,18 +7,21 @@ import { after, before, test } from 'node:test';
 import { SAMPLE } from '../page/sample-tour.ts';
 import type { GitHubReview } from '../src/review.ts';
 import { readPage, startServer, type TourServer } from '../src/server.ts';
+import type { TourPayload } from '../src/tour-payload.ts';
 
 let folder: string;
 let server: TourServer;
 let posted: GitHubReview[] = [];
 
-const post = async (review: GitHubReview) => {
+const single = { waiting: null, open: async () => SAMPLE };
+
+const post = async (_payload: TourPayload, review: GitHubReview) => {
   posted = [...posted, review];
   return { url: 'https://github.com/example/library/pull/42#review' };
 };
 
 const send = (body: unknown, headers: Record<string, string> = {}) =>
-  fetch(`${server.url}api/review`, {
+  fetch(`${server.url}api/review/0`, {
     method: 'POST',
     headers: {
       origin: new URL(server.url).origin,
@@ -33,7 +36,7 @@ before(async () => {
   await mkdir(join(folder, 'assets'));
   await writeFile(join(folder, 'index.html'), '<p>tour</p>');
   await writeFile(join(folder, 'assets', 'main.js'), 'run()');
-  server = await startServer({ page: await readPage(folder), payload: SAMPLE, post });
+  server = await startServer({ page: await readPage(folder), ...single, post });
 });
 
 after(async () => {
@@ -59,13 +62,13 @@ test('serves the page, its files and the tour', async () => {
   assert.match(page.headers.get('content-security-policy') ?? '', /default-src 'none'/);
   const script = await fetch(`${server.url}assets/main.js`);
   assert.match(script.headers.get('content-type') ?? '', /javascript/);
-  const tour = await fetch(`${server.url}api/tour`);
+  const tour = await fetch(`${server.url}api/tour/0`);
   assert.deepEqual(await tour.json(), SAMPLE);
 });
 
 test('refuses a request without the secret', async () => {
   assert.equal(await statusOf('/'), 403);
-  assert.equal(await statusOf('/api/tour'), 403);
+  assert.equal(await statusOf('/api/tour/0'), 403);
 });
 
 test('refuses another host name, so that no other site can read the tour', async () => {
@@ -82,7 +85,7 @@ test('serves only the files of the page, and only for reading', async () => {
 });
 
 test('uses another secret each time', async () => {
-  const other = await startServer({ page: new Map(), payload: SAMPLE, post });
+  const other = await startServer({ page: new Map(), ...single, post });
   assert.notEqual(new URL(other.url).pathname, new URL(server.url).pathname);
   assert.ok(new URL(other.url).pathname.length > 30);
   await other.close();
@@ -94,7 +97,7 @@ test('says what to do when the page is not built', async () => {
 
 test('posts a review that the page sends', async () => {
   posted = [];
-  const review = { verdict: 'comment', message: ' Nice ', questions: [{ part: 1, text: 'Why once?' }] };
+  const review = { verdict: 'comment', message: ' Nice ', comments: [{ part: 1, text: 'Why once?' }] };
   const response = await send(review);
   assert.equal(response.status, 200);
   assert.match(JSON.stringify(await response.json()), /pull\/42#review/);
@@ -117,15 +120,15 @@ test('posts a review that the page sends', async () => {
 
 test('posts nothing for another site or an unreadable review', async () => {
   posted = [];
-  const good = { verdict: 'comment', message: 'Hi', questions: [] };
+  const good = { verdict: 'comment', message: 'Hi', comments: [] };
   const otherSite = await send(good, { origin: 'https://evil.example' });
   const asForm = await send(good, { 'content-type': 'text/plain' });
   assert.deepEqual([otherSite.status, asForm.status], [403, 403]);
   for (const bad of [
     null,
     { ...good, message: '' },
-    { ...good, questions: [{ part: 9, text: 'x' }] },
-    { ...good, questions: [{ part: 0, text: ' ' }] },
+    { ...good, comments: [{ part: 9, text: 'x' }] },
+    { ...good, comments: [{ part: 0, text: ' ' }] },
     { ...good, verdict: 'merge' },
     { ...good, verdict: undefined },
     { ...good, verdict: 'request-changes', message: ' ' },
@@ -139,20 +142,20 @@ test('tells why GitHub refused, and can post again after it', async () => {
   let isBroken = true;
   const other = await startServer({
     page: new Map(),
-    payload: SAMPLE,
-    post: async (review) => {
+    ...single,
+    post: async (payload, review) => {
       if (isBroken) throw new Error('Line is not in the diff');
-      return post(review);
+      return post(payload, review);
     },
   });
   const sendToOther = () =>
-    fetch(`${other.url}api/review`, {
+    fetch(`${other.url}api/review/0`, {
       method: 'POST',
       headers: {
         origin: new URL(other.url).origin,
         'content-type': 'application/json',
       },
-      body: JSON.stringify({ verdict: 'comment', message: 'Hi', questions: [] }),
+      body: JSON.stringify({ verdict: 'comment', message: 'Hi', comments: [] }),
     });
   const refused = await sendToOther();
   assert.equal(refused.status, 422);
@@ -164,8 +167,8 @@ test('tells why GitHub refused, and can post again after it', async () => {
 
 test('approves without a message, and requests changes with one', async () => {
   posted = [];
-  await send({ verdict: 'approve', message: '', questions: [] });
-  await send({ verdict: 'request-changes', message: 'Add a test', questions: [] });
+  await send({ verdict: 'approve', message: '', comments: [] });
+  await send({ verdict: 'request-changes', message: 'Add a test', comments: [] });
   assert.deepEqual(
     posted.map(({ event, body }) => [event, body]),
     [
@@ -173,4 +176,68 @@ test('approves without a message, and requests changes with one', async () => {
       ['REQUEST_CHANGES', 'Add a test'],
     ],
   );
+});
+
+const waitingItem = (number: number) => ({
+  number,
+  url: `https://github.com/example/library/pull/${number}`,
+  title: `Change ${number}`,
+  repository: 'example/library',
+  author: 'mira-example',
+  createdAt: '2026-01-01T00:00:00Z',
+  isDraft: false,
+  additions: 10,
+  deletions: 2,
+  comments: 0,
+  checks: null,
+});
+
+test('lists the waiting pull requests, and opens each one only on demand', async () => {
+  let opened: number[] = [];
+  let isBroken = true;
+  const reviewed: number[] = [];
+  const other = await startServer({
+    page: new Map(),
+    waiting: {
+      account: { login: 'reader-example', name: 'Rea Reader' },
+      pullRequests: [waitingItem(7), waitingItem(8)],
+    },
+    open: async (index) => {
+      opened = [...opened, index];
+      if (isBroken) throw new Error('No code');
+      const { pullRequest } = SAMPLE;
+      return { ...SAMPLE, pullRequest: { ...pullRequest, number: 7 + index } };
+    },
+    post: async ({ pullRequest }, review) => {
+      reviewed.push(pullRequest.number);
+      return post(SAMPLE, review);
+    },
+  });
+  const verdicts = async () => {
+    const { account, pullRequests } = await (await fetch(`${other.url}api/list`)).json();
+    assert.equal(account.login, 'reader-example');
+    return pullRequests.map(({ verdict }: { verdict: string | null }) => verdict);
+  };
+  assert.deepEqual(await verdicts(), [null, null]);
+  assert.deepEqual(opened, []);
+
+  assert.equal((await fetch(`${other.url}api/tour/1`)).status, 422);
+  isBroken = false;
+  await Promise.all([1, 1].map((index) => fetch(`${other.url}api/tour/${index}`)));
+  assert.deepEqual(opened, [1, 1]);
+  assert.equal((await fetch(`${other.url}api/tour/2`)).status, 404);
+
+  const response = await fetch(`${other.url}api/review/1`, {
+    method: 'POST',
+    headers: { origin: new URL(other.url).origin, 'content-type': 'application/json' },
+    body: JSON.stringify({ verdict: 'approve', message: '', comments: [] }),
+  });
+  assert.equal(response.status, 200);
+  assert.deepEqual(reviewed, [8]);
+  assert.deepEqual(await verdicts(), [null, 'approve']);
+  await other.close();
+});
+
+test('has no list for a single pull request', async () => {
+  assert.equal(await (await fetch(`${server.url}api/list`)).json(), null);
 });

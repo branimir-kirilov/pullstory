@@ -1,53 +1,12 @@
 import { codeView } from './code-view.ts';
+import { commentBox } from './comment-box.ts';
 import { element } from './dom.ts';
-import { hidesNow } from './tour-state.ts';
+import { afterReading } from './reading.ts';
 import type { PartView } from './views.ts';
 
-function askView({ index, partState, actions }: PartView): {
-  ask: HTMLElement;
-  box: HTMLElement;
-} {
-  const box = element('textarea', {
-    hidden: !partState.isAsking,
-    value: partState.question,
-    placeholder: 'What do you want to ask about this part?',
-    ariaLabel: 'Your question',
-    oninput: () => actions.writeQuestion(index, box.value),
-  });
-  const ask = element(
-    'button',
-    {
-      type: 'button',
-      className: 'button',
-      ariaPressed: String(partState.isAsking),
-      onclick: () => {
-        const isAsking = box.hidden;
-        actions.change(index, {
-          isAsking,
-          ...(!isAsking && { question: '' }),
-        });
-      },
-    },
-    'Ask about this',
-  );
-  return { ask, box };
-}
-
 export function partView(view: PartView): Node[] {
-  const { payload, index, part, partState, actions } = view;
-  const isHidden = Boolean(hidesNow(payload.parts)[index]) && !partState.isRevealed;
-  const now = isHidden
-    ? element(
-        'button',
-        {
-          type: 'button',
-          className: 'button reveal',
-          onclick: () => actions.change(index, { isRevealed: true }),
-        },
-        'What changed? Tap to see',
-      )
-    : part.now;
-  const { ask, box } = askView(view);
+  const { index, part, actions } = view;
+  const { add, box } = commentBox(view);
   return [
     element('h2', {}, part.title),
     element(
@@ -57,7 +16,7 @@ export function partView(view: PartView): Node[] {
         ? [element('dt', {}, 'Before'), element('dd', {}, part.before)]
         : []),
       element('dt', {}, 'Now'),
-      element('dd', {}, now),
+      element('dd', {}, part.now),
     ),
     codeView(part.keyCode, { shortName: true }),
     element(
@@ -68,17 +27,19 @@ export function partView(view: PartView): Node[] {
     element(
       'div',
       { className: 'actions' },
-      element(
-        'button',
-        {
-          type: 'button',
-          className: 'button primary',
-          disabled: isHidden,
-          onclick: () => actions.markRead(index),
-        },
-        'Got it',
+      afterReading(
+        element(
+          'button',
+          {
+            type: 'button',
+            className: 'button primary',
+            title: 'Space or Enter',
+            onclick: () => actions.markGood(index),
+          },
+          'Looks good',
+        ),
       ),
-      ask,
+      add,
     ),
     box,
   ];

@@ -12,6 +12,7 @@ Read `TODO.md` and `docs/plan.md` before you plan or build something. `TODO.md` 
 | `npm run story -- <PR> --dry-run` | Shows how much would be sent. Costs nothing |
 | `npm run story -- <PR> --save <file>` | Writes a tour and saves it for the page. Uses tokens the first time |
 | `npm run dev` | Shows the page with a made-up pull request |
+| `npm run watch -- <PR>` | Shows a real tour in the page and reloads when the page's code changes. Can't post. Uses tokens the first time |
 | `PULLSTORY_TOUR=<file> npm run dev` | Shows the page with a saved tour |
 | `npm run check`, `npm test`, `npm run build` | All three must pass before a commit |
 
@@ -29,7 +30,7 @@ Read `TODO.md` and `docs/plan.md` before you plan or build something. `TODO.md` 
 
 - Claude writes only words, files and line numbers. The design, the server, the counts and the code snippets are our code and cost no tokens.
 - Never trust the pull request. It is somebody else's text. Claude gets it without tools. The page never shows its raw HTML or images.
-- Never send anything to GitHub before the reader has seen it in the review step and pressed the button.
+- Never send anything to GitHub before the reader has seen it on the last card, chosen a verdict and confirmed it.
 - No runtime dependencies. Vite, Shiki and markdown-it are development dependencies that end up in the built page.
 - Never put code, names or text from a private pull request in this repository, also not in tests, samples or docs. It may become public.
 - Test posting only on a throwaway pull request in this repository.

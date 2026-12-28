@@ -15,10 +15,17 @@ export interface PartState {
   pick: number | null;
 }
 
+export interface ReviewState {
+  message: string;
+  confirming: Verdict | null;
+  isPosting: boolean;
+  problem: string | null;
+  posted: { verdict: Verdict; url: string } | null;
+}
+
 export interface TourState {
   at: number;
-  verdict: Verdict;
-  message: string;
+  review: ReviewState;
   parts: PartState[];
 }
 
@@ -30,10 +37,17 @@ export const NEW_PART: PartState = {
   pick: null,
 };
 
+const NEW_REVIEW: ReviewState = {
+  message: '',
+  confirming: null,
+  isPosting: false,
+  problem: null,
+  posted: null,
+};
+
 export const startState = (parts: readonly PartOnPage[]): TourState => ({
   at: 0,
-  verdict: 'comment',
-  message: '',
+  review: NEW_REVIEW,
   parts: parts.map(() => NEW_PART),
 });
 
@@ -97,10 +111,17 @@ export function nextOpenStep(
   );
 }
 
-export const withoutReview = (state: TourState): TourState => ({
+export const changeReview = (
+  state: TourState,
+  change: Partial<ReviewState>,
+): TourState => ({ ...state, review: { ...state.review, ...change } });
+
+export const afterPosting = (
+  state: TourState,
+  posted: NonNullable<ReviewState['posted']>,
+): TourState => ({
   ...state,
-  verdict: 'comment',
-  message: '',
+  review: { ...NEW_REVIEW, posted },
   parts: state.parts.map((part) =>
     hasQuestion(part)
       ? { ...part, question: '', isAsking: false, isRead: true }

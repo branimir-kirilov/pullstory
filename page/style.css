@@ -528,6 +528,14 @@ nav button {
   font-weight: 600;
 }
 
+nav .primary {
+  flex: 1;
+  min-height: 56px;
+  margin: 0 8px 8px;
+  background: var(--ink);
+  font-size: 18px;
+}
+
 nav button:disabled {
   visibility: hidden;
 }
@@ -585,14 +593,9 @@ dialog figure {
 
 fieldset {
   min-width: 0;
-  margin: 0;
+  margin: 16px 0 0;
   padding: 0;
   border: 0;
-}
-
-fieldset.question {
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
 }
 
 .failure {
@@ -600,42 +603,35 @@ fieldset.question {
   overflow-wrap: anywhere;
 }
 
-legend {
-  float: left;
-  width: 100%;
-  padding: 0;
-  font-weight: 700;
+fieldset:disabled {
+  opacity: 0.6;
 }
 
 .verdicts {
-  display: flex;
-  flex-wrap: wrap;
-  clear: both;
-  gap: 0 24px;
+  grid-template-columns: repeat(3, 1fr);
 }
 
-.verdicts label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  cursor: pointer;
+.button.approve {
+  border-color: var(--good);
+  background: var(--good);
+  color: var(--on-ink);
 }
 
-.verdicts label:has(:disabled) {
-  opacity: 0.55;
-  cursor: default;
+.button.request-changes {
+  border-color: var(--bad);
+  background: var(--bad);
+  color: var(--on-ink);
 }
 
-.verdicts input {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--link);
+.confirm {
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--paper);
 }
 
-.message {
-  display: block;
+.confirm p {
+  margin: 6px 0 12px;
 }
 
 a.link {
@@ -746,6 +742,10 @@ a.link {
 }
 
 @media (max-width: 600px) {
+  .verdicts {
+    grid-template-columns: 1fr;
+  }
+
   .position {
     position: absolute;
     width: 1px;

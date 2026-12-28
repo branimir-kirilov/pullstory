@@ -1,10 +1,36 @@
-import type { TourPayload } from '../src/tour-payload.ts';
 import type { ReviewRequest, Verdict } from '../src/review.ts';
+import type { TourPayload } from '../src/tour-payload.ts';
 
-export const VERDICTS: Record<Verdict, { label: string; button: string }> = {
-  comment: { label: 'Comment', button: 'Post to GitHub' },
-  approve: { label: 'Approve', button: 'Approve' },
-  'request-changes': { label: 'Request changes', button: 'Request changes' },
+interface VerdictTexts {
+  label: string;
+  question: string;
+  confirm: string;
+  busy: string;
+  done: string;
+}
+
+export const VERDICTS: Record<Verdict, VerdictTexts> = {
+  approve: {
+    label: 'Approve',
+    question: 'Approve',
+    confirm: 'Yes, approve',
+    busy: 'Approving...',
+    done: 'You approved this PR',
+  },
+  'request-changes': {
+    label: 'Request changes',
+    question: 'Request changes on',
+    confirm: 'Yes, request changes',
+    busy: 'Sending...',
+    done: 'You requested changes on this PR',
+  },
+  comment: {
+    label: 'Comment',
+    question: 'Comment on',
+    confirm: 'Yes, comment',
+    busy: 'Sending...',
+    done: 'Your comment is on the PR',
+  },
 };
 
 export function whyOnlyComment({
@@ -26,10 +52,10 @@ export function whatIsMissing({
   questions,
 }: ReviewRequest): string | null {
   if (verdict === 'request-changes' && !message) {
-    return 'Write a message that says what has to change.';
+    return 'First write what has to change.';
   }
   return verdict === 'comment' && !message && questions.length === 0
-    ? 'Write a message, or ask about a part, to post something.'
+    ? 'First write a message, or ask about a part.'
     : null;
 }
 

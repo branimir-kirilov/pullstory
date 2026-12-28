@@ -26,6 +26,7 @@ Last updated: 2026-12-28. The reasons, ideas and lessons are in `docs/plan.md`.
 - [x] Questions per part, and a message
 - [x] Post them to the pull request (tried on a real one)
 - [x] Approve and request changes (tried only against a pretend GitHub)
+- [x] Approve, Request changes and Comment buttons on the last card, each with a confirmation
 - [x] Refuse both after new commits, and on an own or finished pull request
 
 ## Next
@@ -44,7 +45,6 @@ Last updated: 2026-12-28. The reasons, ideas and lessons are in `docs/plan.md`.
 
 ## Small things
 
-- [ ] Test the copy button
 - [ ] Test on a real pull request: a question without a message
 - [ ] Test on Windows and Linux
 - [ ] A pull request that only deletes files

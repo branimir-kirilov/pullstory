@@ -1,7 +1,7 @@
-import type { TourPayload } from '../src/tour-payload.ts';
+import type { PartOnPage, TourPayload } from '../src/tour-payload.ts';
 import { element } from './dom.ts';
 import { createHeader, type HeaderActions } from './header-view.ts';
-import { canGoOn, isDone, type Step, type TourState } from './tour-state.ts';
+import { canGoOn, isDone, isSeen, type Step, type TourState } from './tour-state.ts';
 
 interface FrameActions extends HeaderActions {
   goBack: () => void;
@@ -12,6 +12,13 @@ export interface Frame {
   stage: HTMLElement;
   showNavigation: (step: Step, state: TourState) => void;
   show: (step: Step, state: TourState, content: readonly Node[]) => void;
+}
+
+function startLabel(parts: readonly PartOnPage[], state: TourState): string {
+  if (!state.parts.some(isSeen)) return 'Start the tour';
+  return parts.every((part, index) => isDone(part, state.parts[index]))
+    ? 'Go to my review'
+    : 'Continue the tour';
 }
 
 export function createFrame(
@@ -32,9 +39,10 @@ export function createFrame(
   );
 
   const showNavigation = (step: Step, state: TourState): void => {
-    back.disabled = step.kind === 'map';
+    back.hidden = step.kind === 'map';
     next.disabled = !canGoOn(step, state);
-    next.textContent = step.kind === 'map' ? 'Start' : 'Next';
+    next.textContent = step.kind === 'map' ? startLabel(parts, state) : 'Next';
+    next.className = step.kind === 'map' ? 'button primary' : '';
   };
   return {
     stage,

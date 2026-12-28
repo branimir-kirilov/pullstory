@@ -5,14 +5,14 @@ import type { PartState, TourState } from './tour-state.ts';
 export interface TourActions {
   openPart: (part: number) => void;
   openCode: (part: number) => void;
-  openReview: () => void;
   goToOpenStep: () => void;
   markRead: (part: number) => void;
   change: (part: number, change: Partial<PartState>) => void;
   writeQuestion: (part: number, question: string) => void;
-  chooseVerdict: (verdict: Verdict) => void;
   writeMessage: (message: string) => void;
-  clearReview: () => void;
+  askToConfirm: (verdict: Verdict) => void;
+  cancelReview: () => void;
+  sendReview: () => void;
 }
 
 export interface TourView {

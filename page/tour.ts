@@ -1,3 +1,4 @@
+import type { Verdict } from '../src/review.ts';
 import type { PartOnPage, TourPayload } from '../src/tour-payload.ts';
 import { codeView } from './code-view.ts';
 import { throwConfetti } from './confetti.ts';
@@ -6,18 +7,21 @@ import { createDialog, type Dialog } from './dialog.ts';
 import { element } from './dom.ts';
 import { readableTitle } from './format.ts';
 import { createFrame, type Frame } from './frame.ts';
-import { postedView, reviewView } from './review-view.ts';
+import { postReview, reviewRequest } from './post-review.ts';
 import { stepView } from './step-view.ts';
 import {
+  afterPosting,
   canGoOn,
   changePart,
+  changeReview,
   nextOpenStep,
   startState,
   stepsOf,
-  withoutReview,
+  type ReviewState,
   type Step,
   type TourState,
 } from './tour-state.ts';
+import { whatIsMissing } from './verdicts.ts';
 import type { TourActions } from './views.ts';
 
 const partCodeView = ({ code, keyCode, files }: PartOnPage): Node[] => [
@@ -33,7 +37,6 @@ class Tour {
   private readonly actions: TourActions;
   private readonly payload: TourPayload;
   private state: TourState;
-  private hasCelebrated = false;
 
   constructor(root: HTMLElement, payload: TourPayload) {
     this.payload = payload;
@@ -66,7 +69,6 @@ class Tour {
         const part = parts[index];
         if (part) this.dialog.open(part.title, ...partCodeView(part));
       },
-      openReview: () => this.openReview(),
       goToOpenStep: () => this.goTo(nextOpenStep(this.steps, parts, this.state)),
       markRead: (part) => {
         this.state = changePart(this.state, part, { isRead: true });
@@ -81,16 +83,12 @@ class Tour {
         this.state = changePart(this.state, part, { question });
         this.frame.showNavigation(this.step, this.state);
       },
-      chooseVerdict: (verdict) => {
-        this.state = { ...this.state, verdict };
-      },
       writeMessage: (message) => {
-        this.state = { ...this.state, message };
+        this.state = changeReview(this.state, { message });
       },
-      clearReview: () => {
-        this.state = withoutReview(this.state);
-        this.draw();
-      },
+      askToConfirm: (verdict) => this.askToConfirm(verdict),
+      cancelReview: () => this.updateReview({ confirming: null }),
+      sendReview: () => void this.sendReview(),
     };
   }
 
@@ -99,24 +97,38 @@ class Tour {
     this.dialog.open(readableTitle(title), descriptionView(description));
   }
 
-  private openReview(): void {
-    const { payload, actions } = this;
-    const readState = (): TourState => this.state;
-    this.dialog.open(
-      'Check your review',
-      ...reviewView({
-        payload,
-        actions,
-        readState,
-        showPosted: (url) => this.showPosted(url),
-      }),
-    );
+  private updateReview(change: Partial<ReviewState>): void {
+    this.state = changeReview(this.state, change);
+    this.draw();
   }
 
-  private showPosted(url: string): void {
-    const { verdict } = this.state;
-    this.actions.clearReview();
-    this.dialog.open('Posted', ...postedView(verdict, url));
+  private askToConfirm(verdict: Verdict): void {
+    const problem = whatIsMissing(reviewRequest(this.state, verdict));
+    this.updateReview({ problem, confirming: problem ? null : verdict });
+    const { stage } = this.frame;
+    stage.querySelector('.confirm')?.scrollIntoView({ block: 'nearest' });
+    stage
+      .querySelector<HTMLElement>(problem ? 'textarea.message' : '.confirm .cancel')
+      ?.focus();
+  }
+
+  private async sendReview(): Promise<void> {
+    const { confirming: verdict, isPosting } = this.state.review;
+    if (!verdict || isPosting) return;
+    this.updateReview({ isPosting: true });
+    try {
+      const { url } = await postReview(reviewRequest(this.state, verdict));
+      this.state = afterPosting(this.state, { verdict, url });
+      this.draw();
+      if (verdict === 'approve') throwConfetti();
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      this.updateReview({
+        isPosting: false,
+        confirming: null,
+        problem: `Not sent. ${reason}`,
+      });
+    }
   }
 
   private draw(): void {
@@ -129,20 +141,16 @@ class Tour {
     this.state = { ...this.state, at };
     this.draw();
     this.frame.stage.scrollTop = 0;
-    this.celebrate();
   }
 
   private goOn(): void {
+    if (this.step.kind === 'map') return this.startOrContinue();
     if (canGoOn(this.step, this.state)) this.goTo(this.state.at + 1);
   }
 
-  private celebrate(): void {
-    const isOver =
-      this.step.kind === 'finish' &&
-      nextOpenStep(this.steps, this.payload.parts, this.state) === -1;
-    if (!isOver || this.hasCelebrated) return;
-    this.hasCelebrated = true;
-    throwConfetti();
+  private startOrContinue(): void {
+    const open = nextOpenStep(this.steps, this.payload.parts, this.state);
+    this.goTo(open === -1 ? this.steps.length - 1 : open);
   }
 
   private useKey({ key, target }: KeyboardEvent): void {

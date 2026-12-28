@@ -31,7 +31,7 @@ A plain number uses the repository of the current folder.
 
 The description and the changed code go to Claude through your own Claude Code.
 
-At the end you see your questions and your message. You choose to comment, approve or request changes. The review goes to GitHub only when you press the button, from your own `gh` account.
+At the end you see your questions and your message. The last card has three buttons: Approve, Request changes and Comment. Each one asks you to confirm before anything goes to GitHub, from your own `gh` account.
 
 You can't approve or request changes when the pull request got new commits after the tour was made. Run pullstory again to see them.
 
@@ -46,6 +46,7 @@ npm run dev
 This shows a made-up pull request. To see a real one:
 
 ```sh
-npm run story -- 123 --save /tmp/tour.json
-PULLSTORY_TOUR=/tmp/tour.json npm run dev
+npm run watch -- https://github.com/owner/repo/pull/123
 ```
+
+Both reload when you change the page, and neither can post to GitHub.

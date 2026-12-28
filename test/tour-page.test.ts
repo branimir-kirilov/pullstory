@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { unseenFiles, whatIsMissing, whyOnlyComment } from '../page/verdicts.ts';
-import { reviewText } from '../page/review-text.ts';
+import { reviewRequest } from '../page/post-review.ts';
 import { SAMPLE, SAMPLE_CHECKED } from '../page/sample-tour.ts';
 import {
+  afterPosting,
   canGoOn,
   changePart,
+  changeReview,
   hidesNow,
   nextOpenStep,
   startState,
@@ -65,13 +67,14 @@ test('never hides two parts in a row, or one that has a check', () => {
   ]);
 });
 
-test('writes the review from the questions', () => {
+test('sends the questions with their part, and the message', () => {
   const asked = changePart(start, 1, { question: ' Why once? ' });
-  assert.equal(
-    reviewText(parts, asked),
-    '**A loan is renewed only once** (`src/loans/renew-loan.ts:15`)\nWhy once?',
-  );
-  assert.equal(reviewText(parts, start), '');
+  const state = changeReview(asked, { message: ' Hi ' });
+  assert.deepEqual(reviewRequest(state, 'comment'), {
+    verdict: 'comment',
+    message: 'Hi',
+    questions: [{ part: 1, text: 'Why once?' }],
+  });
 });
 
 test('offers only a comment on an own or a finished pull request', () => {
@@ -97,4 +100,14 @@ test('needs a reason to request changes, and none to approve', () => {
 
 test('counts the files that the tour did not show', () => {
   assert.equal(unseenFiles(SAMPLE), 21);
+});
+
+test('clears the questions after posting, and remembers what was sent', () => {
+  const asked = changePart(start, 1, { question: 'Why?' });
+  const posted = { verdict: 'approve', url: 'https://github.com/x' } as const;
+  const after = afterPosting(changeReview(asked, { message: 'Hi' }), posted);
+  assert.equal(after.review.message, '');
+  assert.deepEqual(after.review.posted, posted);
+  assert.equal(after.parts[1]?.question, '');
+  assert.equal(after.parts[1]?.isRead, true);
 });

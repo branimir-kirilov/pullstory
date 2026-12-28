@@ -30,8 +30,9 @@ Suggested, not decided:
 - **No skip button.** "Next" appears after the reader responded: got it, asked, or answered.
 - **"What changed? Tap to see"** is only on parts without a check, and never on two in a row. No timers.
 - **Wrong answers are red, right ones green,** with the words "Your answer" and "Right answer".
-- **Comment is the chosen verdict at first.** Approving is always a deliberate choice, and the page says how many files the tour did not show.
+- **The review is on the last card,** with a button for each verdict. A separate "Check my review" window was unclear. Each button asks to confirm in place, and says where the review goes, from which account, and how many files the tour did not show.
 - **Requesting changes needs a message.** The author has to know what to change.
+- **Confetti only after an approval was sent.** Not at the end of the tour, and not for a comment or a request for changes.
 - **Home icon** at the top right leads to the map. The GitHub arrow is at the end of the status line.
 - **Initials instead of a photo,** so that the page loads nothing from outside.
 - **Vite only for development and the build.** Readers get the built files from our own small server.

@@ -1,10 +1,13 @@
-import type { PostedReview, ReviewRequest } from '../src/review.ts';
-import { askedParts } from './review-text.ts';
+import type { PostedReview, ReviewRequest, Verdict } from '../src/review.ts';
+import { askedParts } from './questions.ts';
 import type { TourState } from './tour-state.ts';
 
-export const reviewRequest = (state: TourState): ReviewRequest => ({
-  verdict: state.verdict,
-  message: state.message.trim(),
+export const reviewRequest = (
+  state: TourState,
+  verdict: Verdict,
+): ReviewRequest => ({
+  verdict,
+  message: state.review.message.trim(),
   questions: askedParts(state).map((part) => ({
     part,
     text: state.parts[part]?.question.trim() ?? '',

@@ -1,7 +1,8 @@
 import type { TourPayload } from '../src/tour-payload.ts';
 import { element } from './dom.ts';
 import { countOf } from './format.ts';
-import { askedParts } from './review-text.ts';
+import { askedParts } from './questions.ts';
+import { postedView, reviewView } from './review-view.ts';
 import { isDone } from './tour-state.ts';
 import type { TourView } from './views.ts';
 
@@ -23,39 +24,34 @@ const uncoveredView = ({ uncovered, codeFiles }: TourPayload): Node =>
         ),
       );
 
-export function finishView({ payload, state, actions }: TourView): Node[] {
+const openView = (count: number, { actions }: TourView): Node[] => [
+  element('h2', {}, `${countOf(count, 'part')} still open`),
+  element('p', {}, 'You can send your review after the last one.'),
+  element(
+    'div',
+    { className: 'actions single' },
+    element(
+      'button',
+      {
+        type: 'button',
+        className: 'button primary',
+        onclick: actions.goToOpenStep,
+      },
+      'Go to the next one',
+    ),
+  ),
+];
+
+export function finishView(view: TourView): Node[] {
+  const { payload, state } = view;
   const open = payload.parts.filter((part, index) => !isDone(part, state.parts[index]));
-  const questions = askedParts(state).length;
-  const isOpen = open.length > 0;
+  if (open.length > 0) return openView(open.length, view);
+  const { posted } = state.review;
+  if (posted && askedParts(state).length === 0) return postedView(posted);
   return [
-    element(
-      'h2',
-      {},
-      isOpen
-        ? `${countOf(open.length, 'part')} still open`
-        : 'You\u2019ve been through the whole PR',
-    ),
-    element(
-      'p',
-      {},
-      questions
-        ? `You have ${countOf(questions, 'question')} for the author.`
-        : 'You have no questions so far.',
-    ),
+    element('h2', {}, 'What do you think of this PR?'),
     element('p', {}, element('strong', {}, 'Try by hand: '), payload.tryByHand),
     uncoveredView(payload),
-    element(
-      'div',
-      { className: 'actions single' },
-      element(
-        'button',
-        {
-          type: 'button',
-          className: 'button primary',
-          onclick: isOpen ? actions.goToOpenStep : actions.openReview,
-        },
-        isOpen ? 'Go to the next one' : 'Check my review',
-      ),
-    ),
+    ...reviewView(view),
   ];
 }

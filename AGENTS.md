@@ -15,7 +15,7 @@ Read `TODO.md` and `docs/plan.md` before you plan or build something. `TODO.md` 
 | `npm run dev` | Shows the page with a made-up pull request |
 | `npm run watch -- <PR>` | Shows a real tour in the page and reloads when the page's code changes. Can't post. Uses tokens the first time |
 | `PULLSTORY_TOUR=<file> npm run dev` | Shows the page with a saved tour |
-| `npm run check`, `npm test`, `npm run build` | All three must pass before a commit |
+| `npm run check`, `npm run lint`, `npm test`, `npm run build` | All four must pass before a commit. GitHub runs them too |
 
 ## How it works
 

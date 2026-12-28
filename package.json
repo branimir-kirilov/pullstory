@@ -26,19 +26,23 @@
     "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
     "build": "npm run clean && tsc -p tsconfig.build.json && vite build",
     "check": "tsc --noEmit && tsc -p page",
+    "lint": "eslint . --max-warnings 0",
     "test": "node --test 'test/*.test.ts'",
     "pullstory": "vite build --logLevel warn && node src/cli.ts",
     "dev": "vite --open",
     "watch": "node scripts/watch.ts",
     "prepack": "npm run build",
-    "prepublishOnly": "npm run check && npm test"
+    "prepublishOnly": "npm run check && npm run lint && npm test"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-solid": "^0.20.1",
     "markdown-it": "^15.2.2",
     "shiki": "^4.8.2",
     "solid-js": "^1.9.21",
     "typescript": "^5.9.0",
+    "typescript-eslint": "^8.78.0",
     "vite": "^8.4.6",
     "vite-plugin-solid": "^2.11.17"
   }

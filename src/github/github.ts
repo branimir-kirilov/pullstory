@@ -1,4 +1,4 @@
-import { isObject, parseJson } from '../shared/json.ts';
+import { isObject, parseJson, textOf } from '../shared/json.ts';
 import type { GitHubReview, PostedReview } from './review.ts';
 import { run } from '../shared/run.ts';
 import type { CheckResult, PullRequest } from '../shared/types.ts';
@@ -36,7 +36,7 @@ const GOOD = ['SUCCESS', 'NEUTRAL', 'SKIPPED'];
 const RUNNING = ['', 'PENDING', 'EXPECTED'];
 
 const resultOf = (raw: unknown): string =>
-  isObject(raw) ? String(raw.conclusion || raw.state || '') : '';
+  isObject(raw) ? textOf(raw.conclusion, textOf(raw.state)) : '';
 
 function toChecks(raw: unknown): CheckResult | null {
   const results = Array.isArray(raw) ? raw.map(resultOf) : [];
@@ -56,8 +56,8 @@ export function toPullRequest(raw: unknown): PullRequest {
     number: Number(raw.number),
     url: String(raw.url),
     title: String(raw.title),
-    description: String(raw.body ?? ''),
-    author: { login, name: String(raw.author.name || login) },
+    description: textOf(raw.body),
+    author: { login, name: textOf(raw.author.name, login) },
     createdAt: String(raw.createdAt),
     state: String(raw.state),
     headSha: String(raw.headRefOid),

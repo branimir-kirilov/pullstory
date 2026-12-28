@@ -1,4 +1,4 @@
-import { isObject, parseJson, type JsonObject } from '../shared/json.ts';
+import { isObject, parseJson, textOf, type JsonObject } from '../shared/json.ts';
 import { run } from '../shared/run.ts';
 import type { CheckResult, WaitingList, WaitingPullRequest } from '../shared/types.ts';
 
@@ -53,14 +53,14 @@ function toWaiting(raw: unknown): WaitingPullRequest {
   if (!isObject(raw) || typeof repository !== 'string') {
     throw new Error('GitHub answered with a list that is not readable.');
   }
-  const author = String(inside(raw, 'author', 'login') ?? 'ghost');
+  const author = textOf(inside(raw, 'author', 'login'), 'ghost');
   return {
     number: Number(raw.number),
     url: String(raw.url),
     title: String(raw.title),
     repository,
     author,
-    authorName: String(inside(raw, 'author', 'name') || author),
+    authorName: textOf(inside(raw, 'author', 'name'), author),
     createdAt: String(raw.createdAt),
     isDraft: raw.isDraft === true,
     additions: Number(raw.additions),
@@ -80,7 +80,7 @@ export function toWaitingList(raw: unknown): WaitingList {
   const nodes = inside(raw, 'data', 'search', 'nodes');
   if (!Array.isArray(nodes)) throw new Error('GitHub answered without a list.');
   return {
-    account: { login, name: String(inside(raw, 'data', 'viewer', 'name') || login) },
+    account: { login, name: textOf(inside(raw, 'data', 'viewer', 'name'), login) },
     avatarUrl: typeof avatarUrl === 'string' ? avatarUrl : null,
     pullRequests: nodes.map(toWaiting),
   };

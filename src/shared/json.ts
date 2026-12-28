@@ -10,3 +10,6 @@ export function parseJson(text: string, from: string): unknown {
     throw new Error(`${from} did not answer with JSON.`, { cause: error });
   }
 }
+
+export const textOf = (raw: unknown, fallback = ''): string =>
+  typeof raw === 'string' && raw !== '' ? raw : fallback;

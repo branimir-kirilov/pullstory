@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { SAMPLE } from './sample-tour.ts';
-import type { GitHubReview } from '../src/github/review.ts';
+import type { GitHubReview, ReviewListing } from '../src/github/review.ts';
 import { readPage, startServer, type TourServer } from '../src/server/server.ts';
 import type { TourPayload } from '../src/tour/tour-payload.ts';
 import { createBoard } from '../src/github/waiting-board.ts';
@@ -186,6 +186,9 @@ test('approves without a message, and requests changes with one', async () => {
   );
 });
 
+const readListing = async (response: Response): Promise<ReviewListing> =>
+  (await response.json()) as ReviewListing;
+
 const waitingItem = (number: number) => ({
   number,
   url: `https://github.com/example/library/pull/${number}`,
@@ -233,9 +236,11 @@ test('lists the waiting pull requests, and opens each one only on demand', async
   });
   context.after(() => other.close());
   const verdicts = async () => {
-    const { account, pullRequests } = await (await fetch(`${other.url}api/list`)).json();
+    const { account, pullRequests } = await readListing(
+      await fetch(`${other.url}api/list`),
+    );
     assert.equal(account.login, 'reader-example');
-    return pullRequests.map(({ verdict }: { verdict: string | null }) => verdict);
+    return pullRequests.map(({ verdict }) => verdict);
   };
   assert.deepEqual(await verdicts(), [null, null]);
   assert.equal((await fetch(`${other.url}api/preview/1`)).status, 200);
@@ -261,9 +266,9 @@ test('lists the waiting pull requests, and opens each one only on demand', async
   const offline = await refresh();
   assert.deepEqual([offline.status, await offline.text()], [502, 'No network']);
   isOffline = false;
-  const { pullRequests } = await (await refresh()).json();
-  assert.deepEqual(pullRequests.map(({ number }: { number: number }) => number), [7, 9, 8]);
-  assert.equal((await fetch(`${other.url}api/tour/${pullRequests[1].id}`)).status, 200);
+  const { pullRequests } = await readListing(await refresh());
+  assert.deepEqual(pullRequests.map(({ number }) => number), [7, 9, 8]);
+  assert.equal((await fetch(`${other.url}api/tour/${pullRequests[1]?.id}`)).status, 200);
 });
 
 test('has no list for a single pull request', async () => {

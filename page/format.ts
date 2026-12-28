@@ -1,5 +1,6 @@
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
+const WEEK = 7 * 24 * HOUR;
 const DAY = 24 * HOUR;
 
 const KIND = /^\w+(\([^)]*\))?!?:\s*/;
@@ -16,7 +17,8 @@ export function timeAgo(date: Date, now: Date): string {
   const passed = Math.max(MINUTE, now.getTime() - date.getTime());
   if (passed < HOUR) return count(Math.floor(passed / MINUTE), 'minute');
   if (passed < DAY) return count(Math.floor(passed / HOUR), 'hour');
-  return count(Math.floor(passed / DAY), 'day');
+  if (passed < WEEK) return count(Math.floor(passed / DAY), 'day');
+  return count(Math.floor(passed / WEEK), 'week');
 }
 
 export function readableTitle(title: string): string {

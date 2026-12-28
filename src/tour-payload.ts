@@ -1,5 +1,6 @@
 import { blocksIn, filesOf, type CheckedTour } from './check-tour.ts';
 import { countAdded } from './diff.ts';
+import type { Scope, StoryFiles } from './story-files.ts';
 import type { Check, CodeRef, FindLineCheck, QuizCheck, TourPart } from './tour.ts';
 import type { DiffLine, FileDiff, PullRequest } from './types.ts';
 
@@ -33,6 +34,7 @@ export interface UncoveredFile {
 export interface TourPayload {
   pullRequest: PullRequest;
   reviewer: string;
+  scope: Scope;
   codeLines: number;
   codeFiles: number;
   title: string;
@@ -75,11 +77,12 @@ export function buildPayload(
   pullRequest: PullRequest,
   reviewer: string,
   { tour, uncovered }: CheckedTour,
-  files: readonly FileDiff[],
+  { scope, files }: StoryFiles,
 ): TourPayload {
   return {
     pullRequest,
     reviewer,
+    scope,
     codeLines: sumAdded(files),
     codeFiles: files.length,
     title: tour.title,

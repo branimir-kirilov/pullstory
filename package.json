@@ -17,7 +17,7 @@
     "build": "tsc -p tsconfig.build.json && vite build",
     "check": "tsc --noEmit && tsc -p page",
     "test": "node --test 'test/*.test.ts'",
-    "story": "vite build --logLevel warn && node src/cli.ts",
+    "pullstory": "vite build --logLevel warn && node src/cli.ts",
     "dev": "vite --open",
     "watch": "node scripts/watch.ts"
   },

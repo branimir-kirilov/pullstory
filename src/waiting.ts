@@ -3,7 +3,7 @@ import { run } from './run.ts';
 import type { CheckResult, WaitingList, WaitingPullRequest } from './types.ts';
 
 const QUERY = `{
-  viewer { login name }
+  viewer { login name avatarUrl(size: 96) }
   search(
     query: "is:pr is:open archived:false review-requested:@me sort:created-asc"
     type: ISSUE
@@ -72,10 +72,12 @@ export function toWaitingList(raw: unknown): WaitingList {
   if (typeof login !== 'string') {
     throw new Error('GitHub did not say which account you use.');
   }
+  const avatarUrl = inside(raw, 'data', 'viewer', 'avatarUrl');
   const nodes = inside(raw, 'data', 'search', 'nodes');
   if (!Array.isArray(nodes)) throw new Error('GitHub answered without a list.');
   return {
     account: { login, name: String(inside(raw, 'data', 'viewer', 'name') || login) },
+    avatarUrl: typeof avatarUrl === 'string' ? avatarUrl : null,
     pullRequests: nodes.map(toWaiting),
   };
 }

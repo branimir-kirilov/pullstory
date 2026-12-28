@@ -60,8 +60,8 @@ class Tour {
     this.actions = this.createActions();
     this.frame = createFrame(this.root, payload, {
       goHome: () => this.goTo(0),
-      goBack: () => this.goBack(),
-      hasList: place.list !== null,
+      goBack: () => this.goTo(this.state.at - 1),
+      goToList: place.list && place.list.goToList,
       goOn: () => this.goOn(),
       openDescription: () => this.openDescription(),
     });
@@ -174,11 +174,6 @@ class Tour {
       this.state = afterReadingStep(this.state);
       endWait(this.frame.stage);
     }, READING_TIME);
-  }
-
-  private goBack(): void {
-    if (this.step.kind === 'map') this.place.list?.goToList();
-    else this.goTo(this.state.at - 1);
   }
 
   private goOn(): void {

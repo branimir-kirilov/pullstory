@@ -32,10 +32,12 @@ export interface WaitingPullRequest {
 export interface Account {
   login: string;
   name: string;
+  email?: string;
 }
 
 export interface WaitingList {
   account: Account;
+  avatarUrl: string | null;
   pullRequests: WaitingPullRequest[];
 }
 

@@ -12,7 +12,9 @@ const PATHS = {
   dark: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',
 } as const;
 
-export function icon(name: keyof typeof PATHS): SVGSVGElement {
+export type IconName = keyof typeof PATHS;
+
+export function icon(name: IconName): SVGSVGElement {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('aria-hidden', 'true');

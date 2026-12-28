@@ -1,6 +1,7 @@
 import type { ListedPullRequest } from '../src/review.ts';
 import { element } from './dom.ts';
 import { readableTitle } from './format.ts';
+import { listButton } from './icon-button.ts';
 import { newRoot } from './screen.ts';
 
 interface OpeningActions {
@@ -8,14 +9,11 @@ interface OpeningActions {
   tryAgain: () => void;
 }
 
-const backButton = (goToList: () => void): HTMLElement =>
-  element('nav', {}, element('button', { type: 'button', onclick: goToList }, 'All PRs'));
-
 function screenOf(content: readonly Node[], goToList: () => void): HTMLElement {
   const root = newRoot('opening');
   root.append(
+    element('header', { className: 'top' }, listButton(goToList)),
     element('div', { className: 'stage' }, element('div', {}, ...content)),
-    backButton(goToList),
   );
   return root;
 }

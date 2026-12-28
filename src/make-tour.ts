@@ -4,7 +4,8 @@ import { askClaude } from './claude.ts';
 import { countAdded, parseDiff } from './diff.ts';
 import { fetchDiff, fetchLogin, fetchPullRequest, toGhArgument } from './github.ts';
 import { say } from './say.ts';
-import { buildStoryInput, codeFiles } from './story-input.ts';
+import { chooseFiles, type StoryFiles } from './story-files.ts';
+import { buildStoryInput } from './story-input.ts';
 import { buildPayload, type TourPayload } from './tour-payload.ts';
 import { TOUR_PROMPT, TOUR_SCHEMA } from './tour-prompt.ts';
 import type { FileDiff, PullRequest } from './types.ts';
@@ -16,7 +17,7 @@ export interface TourOptions {
 
 export interface Source {
   pullRequest: PullRequest;
-  code: FileDiff[];
+  story: StoryFiles;
   input: string;
 }
 
@@ -30,13 +31,14 @@ export async function readSource(reference: string): Promise<Source> {
   const pullRequest = await fetchPullRequest(argument);
   const diff = await fetchDiff(argument);
   const files = parseDiff(diff);
-  const code = codeFiles(files);
-  const input = buildStoryInput(pullRequest, files);
-  const codeLines = code.reduce((sum, file) => sum + countAdded(file), 0);
+  const story = chooseFiles(files);
+  const input =
+    story.scope === 'no-text' ? '' : buildStoryInput(pullRequest, story, files);
+  const shownLines = story.files.reduce((sum, file) => sum + countAdded(file), 0);
   say(
-    `PR ${pullRequest.number}: ${pullRequest.additions} added lines, ${codeLines} of them code. The tour needs ${Math.round(input.length / 1000)} KB of its ${Math.round(diff.length / 1000)} KB.`,
+    `PR ${pullRequest.number}: ${pullRequest.additions} added lines, ${shownLines} of them ${story.scope === 'code' ? 'code' : `for the tour (${story.scope})`}. The tour needs ${Math.round(input.length / 1000)} KB of its ${Math.round(diff.length / 1000)} KB.`,
   );
-  return { pullRequest, code, input };
+  return { pullRequest, story, input };
 }
 
 async function writeTour(
@@ -58,10 +60,23 @@ async function writeTour(
   return answer;
 }
 
+const tourWithoutParts = (
+  { title }: PullRequest,
+  files: readonly FileDiff[],
+): CheckedTour => ({
+  tour: { title, summary: '', parts: [], tryByHand: '' },
+  uncovered: files.map(({ path }) => path),
+  problems: [],
+});
+
 async function loadTour(
-  { pullRequest, code, input }: Source,
+  { pullRequest, story, input }: Source,
   { model, fresh }: TourOptions,
 ): Promise<CheckedTour> {
+  if (story.scope === 'no-text') {
+    say(`PR ${pullRequest.number}: nothing to read. No tokens used.`);
+    return tourWithoutParts(pullRequest, story.files);
+  }
   const path = cachePath(
     TOUR_PROMPT,
     JSON.stringify(TOUR_SCHEMA),
@@ -72,8 +87,8 @@ async function loadTour(
   const saved = fresh ? null : await readCache(path);
   if (saved) say(`PR ${pullRequest.number}: using the saved tour. No tokens used.`);
   const answer = saved ?? (await writeTour(pullRequest.number, input, model));
+  const checked = checkTour(answer, story.files);
   if (!saved) await writeCache(path, answer);
-  const checked = checkTour(answer, code);
   checked.problems.forEach(say);
   return checked;
 }
@@ -82,8 +97,8 @@ export async function makeTour(
   source: Source,
   options: TourOptions,
 ): Promise<MadeTour> {
-  const { pullRequest, code } = source;
+  const { pullRequest, story } = source;
   const reviewer = await fetchLogin(pullRequest);
   const checked = await loadTour(source, options);
-  return { checked, payload: buildPayload(pullRequest, reviewer, checked, code) };
+  return { checked, payload: buildPayload(pullRequest, reviewer, checked, story) };
 }

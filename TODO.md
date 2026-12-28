@@ -12,6 +12,7 @@ Last updated: 2026-12-28. The reasons, ideas and lessons are in `docs/plan.md`.
 - [x] One Claude Code call, with a prompt and a strict schema
 - [x] Check the answer: files, lines and answers must exist, and broken pieces are dropped
 - [x] List the code files that the tour doesn't cover
+- [x] A tour for a pull request with only documents or tests. Without any new text, show the files and go to the review
 - [x] Save the tour, so that a second run is free
 - [x] Try it on a small, a medium and a big pull request
 
@@ -36,11 +37,17 @@ Last updated: 2026-12-28. The reasons, ideas and lessons are in `docs/plan.md`.
 - [x] Show them as a list, with what is done and what is left
 - [x] Write a tour when I open its pull request, not all at once
 - [x] Go to the next one after a review
+- [x] Refresh by itself, with an empty state when nothing waits
 
 ## Next
 
 - [ ] Read a few new tours: is the Simplified Technical English good, and are the facts still right?
 - [ ] Approve or request changes on a real pull request, from another account than the author's
+- [ ] Risk score for each pull request, shown on the first page
+  - [ ] From the files it touches: payments, login and permissions, database changes, settings, code that many files use
+  - [ ] From other facts: size, no changed tests, failed checks, age, how often these files changed or broke before
+  - [ ] Calculate it without Claude, so that the list stays free. Always show the reasons next to the score
+  - [ ] Never call a pull request safe: a low score only means that no known risk was found
 - [ ] Prompt: let "before" tell the problem that people had
 - [ ] Prompt: easier code on the card
 - [ ] Other providers than Claude Code, Codex first
@@ -53,15 +60,15 @@ Last updated: 2026-12-28. The reasons, ideas and lessons are in `docs/plan.md`.
   - [ ] Compare the tours of both on the same pull requests
 - [ ] Publish to npm
   - [ ] A demo with a public pull request
+  - [ ] Size audit of the package: what is in it and what is big, both as a download and on disk. The code colors for each language are the likely part
+  - [ ] If it is too big, compare ways to shrink it: fewer languages, one theme for each mode, a lighter highlighter
   - [ ] License, README for users, check that the name is still free
 
 ## Small things
 
-- [ ] Review a pull request without code, such as docs only, from the list
 - [ ] Offer a new tour in the page when there are new commits
 - [ ] Test on a real pull request: a comment on a part without a message
 - [ ] Test on Windows and Linux
-- [ ] A pull request that only deletes files
 - [ ] Remember the chosen theme between runs
 
 ## Maybe later

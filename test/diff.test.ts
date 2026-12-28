@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { classify } from '../src/classify.ts';
 import { countAdded, parseDiff } from '../src/diff.ts';
+import { chooseFiles } from '../src/story-files.ts';
 import { buildStoryInput } from '../src/story-input.ts';
 import { DIFF } from './fixture.ts';
 
@@ -40,17 +41,14 @@ test('tells code from tests, docs and generated files', () => {
 });
 
 test('sends code with line numbers and only the names of tests', () => {
-  const input = buildStoryInput({ title: 'T', description: 'D' }, parseDiff(DIFF));
+  const files = parseDiff(DIFF);
+  const input = buildStoryInput(
+    { title: 'T', description: 'D' },
+    chooseFiles(files),
+    files,
+  );
   assert.match(input, /^4\+\|  return round\(total \+ fee\);$/m);
   assert.match(input, /^-\|  return total;$/m);
   assert.match(input, /^src\/price\.spec\.ts$/m);
   assert.doesNotMatch(input, /import \{ round \}|test\('price'/);
-});
-
-test('refuses a pull request without code', () => {
-  const docs = parseDiff(DIFF.replaceAll('src/price.ts', 'a.md')).slice(0, 2);
-  assert.throws(
-    () => buildStoryInput({ title: 'T', description: '' }, docs),
-    /no code/,
-  );
 });

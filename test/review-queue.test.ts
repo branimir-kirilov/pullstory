@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { nextWaiting, withVerdict } from '../page/review-queue.ts';
+import type { ReviewListing } from '../src/review.ts';
 import { toWaitingList } from '../src/waiting.ts';
+import { createBoard } from '../src/waiting-board.ts';
 
 const raw = (number: number, state: string | null = null) => ({
   number,
@@ -18,16 +20,17 @@ const raw = (number: number, state: string | null = null) => ({
 });
 
 const answerOf = (...nodes: readonly unknown[]) => ({
-  data: { viewer: { login: 'reader-example', name: '' }, search: { nodes } },
+  data: { viewer: { login: 'reader-example', name: '', avatarUrl: 'https://avatars.example.com/u/1' }, search: { nodes } },
 });
 
-const { account, pullRequests } = toWaitingList(
+const { account, avatarUrl, pullRequests } = toWaitingList(
   answerOf(raw(1), raw(2, 'FAILURE'), raw(3, 'SUCCESS')),
 );
-const queue = pullRequests.map((item) => ({ ...item, verdict: null }));
+const queue = pullRequests.map((item, id) => ({ ...item, id, verdict: null }));
 
 test('reads the list from GitHub', () => {
   assert.deepEqual(account, { login: 'reader-example', name: 'reader-example' });
+  assert.equal(avatarUrl, 'https://avatars.example.com/u/1');
   const [first] = queue;
   assert.equal(first?.repository, 'example/library');
   assert.deepEqual([first?.additions, first?.deletions, first?.comments], [12, 3, 4]);
@@ -43,4 +46,51 @@ test('goes to the next one that waits, then back to the skipped ones', () => {
   const third = withVerdict(second, 2, 'comment');
   assert.equal(nextWaiting(third, 2), 0);
   assert.equal(nextWaiting(withVerdict(third, 0, 'request-changes'), 0), null);
+});
+
+const boardOf = (...answers: readonly (readonly number[])[]) => {
+  const lists = answers.map((numbers) =>
+    toWaitingList(answerOf(...numbers.map((number) => raw(number)))),
+  );
+  const [first] = lists;
+  assert.ok(first);
+  let at = 0;
+  return createBoard(first, async () => lists[(at += 1)] ?? first);
+};
+
+const seen = ({ pullRequests: items }: ReviewListing) =>
+  items.map(({ id, number }) => [id, number]);
+
+test('keeps the place of each pull request when the list changes', async () => {
+  const board = boardOf([5, 6], [4, 6], [4, 5, 6]);
+  assert.deepEqual(seen(board.list()), [[0, 5], [1, 6]]);
+  assert.deepEqual(seen(await board.refresh()), [[2, 4], [1, 6]]);
+  assert.deepEqual(seen(await board.refresh()), [[2, 4], [0, 5], [1, 6]]);
+});
+
+test('never gives two pull requests the same number', async () => {
+  const board = boardOf([5, 6], [6, 4], [3, 6, 4, 5]);
+  await board.refresh();
+  const { pullRequests: items } = await board.refresh();
+  assert.equal(new Set(items.map(({ id }) => id)).size, 4);
+});
+
+test('starts again when a review is requested a second time', async () => {
+  const board = boardOf([5], [], [5]);
+  board.remember(0, 'request-changes');
+  const [reviewed] = (await board.refresh()).pullRequests;
+  assert.equal(reviewed?.verdict, 'request-changes');
+  const again = await board.refresh();
+  assert.deepEqual(again.pullRequests.map(({ id, verdict }) => [id, verdict]), [
+    [1, null],
+    [0, 'request-changes'],
+  ]);
+});
+
+test('stops the refresh when another account is active', async () => {
+  const first = toWaitingList(answerOf(raw(1)));
+  const other = { ...first, account: { login: 'other-example', name: 'Other' } };
+  const board = createBoard(first, async () => other);
+  await assert.rejects(board.refresh(), /other-example now/);
+  assert.equal(board.list().pullRequests.length, 1);
 });

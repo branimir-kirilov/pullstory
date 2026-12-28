@@ -10,6 +10,7 @@ export interface PartComment {
 export type Verdict = 'comment' | 'approve' | 'request-changes';
 
 export interface ListedPullRequest extends WaitingPullRequest {
+  id: number;
   verdict: Verdict | null;
 }
 

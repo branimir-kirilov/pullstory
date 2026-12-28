@@ -8,10 +8,10 @@ Read `TODO.md` and `docs/plan.md` before you plan or build something. `TODO.md` 
 
 | Command | What it does |
 | --- | --- |
-| `npm run story` | Lists the pull requests that wait for a review. Uses tokens only when one is opened for the first time |
-| `npm run story -- <PR>` | Writes a tour, or uses the saved one, and opens the page. Uses tokens the first time |
-| `npm run story -- <PR> --dry-run` | Shows how much would be sent. Costs nothing |
-| `npm run story -- <PR> --save <file>` | Writes a tour and saves it for the page. Uses tokens the first time |
+| `npm run pullstory` | Lists the pull requests that wait for a review. Uses tokens only when one is opened for the first time |
+| `npm run pullstory -- <PR>` | Writes a tour, or uses the saved one, and opens the page. Uses tokens the first time |
+| `npm run pullstory -- <PR> --dry-run` | Shows how much would be sent. Costs nothing |
+| `npm run pullstory -- <PR> --save <file>` | Writes a tour and saves it for the page. Uses tokens the first time |
 | `npm run dev` | Shows the page with a made-up pull request |
 | `npm run watch -- <PR>` | Shows a real tour in the page and reloads when the page's code changes. Can't post. Uses tokens the first time |
 | `PULLSTORY_TOUR=<file> npm run dev` | Shows the page with a saved tour |

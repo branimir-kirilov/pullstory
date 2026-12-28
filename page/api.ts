@@ -13,6 +13,8 @@ async function call<Answer>(path: string, options?: RequestInit): Promise<Answer
 
 export const loadList = (): Promise<ReviewListing | null> => call('api/list');
 
+export const refreshList = (): Promise<ReviewListing> => call('api/refresh');
+
 export const loadTour = (index: number): Promise<TourPayload> =>
   call(`api/tour/${index}`);
 

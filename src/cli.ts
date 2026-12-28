@@ -2,6 +2,8 @@
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { AVATAR, fetchAvatar } from './avatar.ts';
+import { fetchEmail } from './email.ts';
 import { postReview } from './github.ts';
 import { makeTour, readSource, type TourOptions } from './make-tour.ts';
 import { openBrowser } from './open-browser.ts';
@@ -9,6 +11,7 @@ import { printTour } from './print-tour.ts';
 import { reasonOf, say } from './say.ts';
 import { readPage, startServer, type TourServerOptions } from './server.ts';
 import { fetchWaiting } from './waiting.ts';
+import { createBoard } from './waiting-board.ts';
 
 const USAGE = `Usage: pullstory [pull request number or link] [options]
 
@@ -54,13 +57,16 @@ async function showPage(
 }
 
 async function showList(options: TourOptions, opensBrowser: boolean): Promise<void> {
-  const page = await readPage(PAGE_FOLDER);
-  const waiting = await fetchWaiting();
-  const { account, pullRequests } = waiting;
-  say(`Signed in to GitHub as ${account.login}.`);
-  if (pullRequests.length === 0) return say('No pull request waits for your review.');
-  const open = async (index: number) => {
-    const item = pullRequests[index];
+  const files = await readPage(PAGE_FOLDER);
+  const [first, email] = await Promise.all([fetchWaiting(), fetchEmail()]);
+  const account = { ...first.account, ...(email && { email }) };
+  const waiting = createBoard({ ...first, account }, fetchWaiting);
+  const count = first.pullRequests.length;
+  say(`Signed in to GitHub as ${account.login}. Waiting for your review: ${count}.`);
+  const avatar = await fetchAvatar(first.avatarUrl);
+  const page = avatar ? new Map([...files, [AVATAR, avatar]]) : files;
+  const open = async (id: number) => {
+    const item = waiting.find(id);
     if (!item) throw new Error('This pull request is not in the list.');
     const { payload } = await makeTour(await readSource(item.url), options);
     return payload;
@@ -85,7 +91,7 @@ async function main(): Promise<void> {
     await writeFile(values.save, JSON.stringify(payload), { mode: 0o600 });
   }
   if (values.print) {
-    process.stdout.write(`${printTour(source.pullRequest, checked, source.code)}\n`);
+    process.stdout.write(`${printTour(source.pullRequest, checked, source.story.files)}\n`);
   }
   if (page) {
     await showPage(

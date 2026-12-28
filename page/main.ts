@@ -6,7 +6,7 @@ import { createTour } from './tour.ts';
 
 try {
   const list = await loadList();
-  if (list) new ReviewList(list).show();
+  if (list) new ReviewList(list).start();
   else showScreen(createTour(await loadTour(0), { index: 0, list: null }));
 } catch (error) {
   const reason = error instanceof Error ? error.message : String(error);

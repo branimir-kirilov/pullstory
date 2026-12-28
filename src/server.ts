@@ -14,13 +14,11 @@ import {
   readReviewRequest,
   toGitHubReview,
   type GitHubReview,
-  type ReviewListing,
   type PostedReview,
-  type Verdict,
 } from './review.ts';
 import { reasonOf } from './say.ts';
 import type { TourPayload } from './tour-payload.ts';
-import type { WaitingList } from './types.ts';
+import type { WaitingBoard } from './waiting-board.ts';
 
 export interface PageFile {
   body: Buffer;
@@ -31,7 +29,7 @@ export type Page = ReadonlyMap<string, PageFile>;
 
 export interface TourServerOptions {
   page: Page;
-  waiting: WaitingList | null;
+  waiting: WaitingBoard | null;
   open: (index: number) => Promise<TourPayload>;
   post: (payload: TourPayload, review: GitHubReview) => Promise<PostedReview>;
 }
@@ -48,7 +46,7 @@ export interface TourServer {
 }
 
 const HOST = '127.0.0.1';
-const TOUR_CALL = /^api\/(tour|review)\/(\d{1,3})$/;
+const TOUR_CALL = /^api\/(tour|review)\/(\d{1,6})$/;
 const JSON_TYPE = 'application/json; charset=utf-8';
 
 const TYPES: Record<string, string> = {
@@ -64,6 +62,7 @@ const HEADERS = {
     "script-src 'self'",
     "style-src 'self'",
     "style-src-attr 'unsafe-inline'",
+    "img-src 'self'",
     "connect-src 'self'",
     "base-uri 'none'",
     "form-action 'none'",
@@ -119,7 +118,15 @@ const answerJson = (response: ServerResponse, value: unknown): void =>
     type: JSON_TYPE,
   });
 
-type Verdicts = Map<number, Verdict>;
+function createRefreshRoute(waiting: WaitingBoard | null): Route {
+  return async (_request, response) => {
+    try {
+      answerJson(response, waiting && (await waiting.refresh()));
+    } catch (error) {
+      refuse(response, 502, reasonOf(error));
+    }
+  };
+}
 
 function createTourRoute({ open }: Pick<TourServerOptions, 'open'>): Route {
   return async (_request, response, index) => {
@@ -132,8 +139,7 @@ function createTourRoute({ open }: Pick<TourServerOptions, 'open'>): Route {
 }
 
 function createReviewRoute(
-  { open, post }: Pick<TourServerOptions, 'open' | 'post'>,
-  verdicts: Verdicts,
+  { waiting, open, post }: Omit<TourServerOptions, 'page'>,
 ): Route {
   const posting = new Set<number>();
   return async (request, response, index) => {
@@ -146,7 +152,7 @@ function createReviewRoute(
       const payload = await open(index);
       const review = readReviewRequest(raw, payload);
       const posted = await post(payload, toGitHubReview(payload, review));
-      verdicts.set(index, review.verdict);
+      waiting?.remember(index, review.verdict);
       answerJson(response, posted);
     } catch (error) {
       refuse(response, 422, reasonOf(error));
@@ -181,18 +187,12 @@ export async function startServer(
 ): Promise<TourServer> {
   const { page, waiting, post } = options;
   const open = openOnce(options.open);
-  const verdicts: Verdicts = new Map();
   const root = `/${randomBytes(24).toString('base64url')}/`;
   const tourRoute = createTourRoute({ open });
-  const reviewRoute = createReviewRoute({ open, post }, verdicts);
-  const listed = (): ReviewListing | null =>
-    waiting && {
-      account: waiting.account,
-      pullRequests: waiting.pullRequests.map((item, index) => ({
-        ...item,
-        verdict: verdicts.get(index) ?? null,
-      })),
-    };
+  const reviewRoute = createReviewRoute({ waiting, open, post });
+  const refreshRoute = createRefreshRoute(waiting);
+  const isKnown = (index: number): boolean =>
+    waiting ? waiting.find(index) !== undefined : index === 0;
   let address = '';
 
   const server = createServer((request, response) => {
@@ -203,7 +203,7 @@ export async function startServer(
     const name = path.slice(root.length) || 'index.html';
     const [, call, place] = TOUR_CALL.exec(name) ?? [];
     const index = Number(place);
-    if (call && index >= (waiting?.pullRequests.length ?? 1)) {
+    if (call && !isKnown(index)) {
       return refuse(response, 404, 'Not found.');
     }
     if (request.method === 'POST' && call === 'review') {
@@ -213,7 +213,10 @@ export async function startServer(
       return refuse(response, 403, 'Only the page can post a review.');
     }
     if (request.method !== 'GET') return refuse(response, 405, 'Not allowed.');
-    if (name === 'api/list') return answerJson(response, listed());
+    if (name === 'api/list') {
+      return answerJson(response, waiting && waiting.list());
+    }
+    if (name === 'api/refresh') return void refreshRoute(request, response, 0);
     if (call === 'tour') return void tourRoute(request, response, index);
     const file = page.get(name);
     return file ? answer(response, 200, file) : refuse(response, 404, 'Not found.');

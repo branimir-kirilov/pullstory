@@ -1,7 +1,7 @@
 import type { ListedPullRequest } from '../src/review.ts';
 import type { Account, CheckResult } from '../src/types.ts';
 import { element } from './dom.ts';
-import { countOf, formatNumber, timeAgo } from './format.ts';
+import { countOf, formatNumber, initials, timeAgo } from './format.ts';
 import { icon } from './icons.ts';
 import type { ReviewQueue } from './review-queue.ts';
 import { newRoot } from './screen.ts';
@@ -72,17 +72,41 @@ const linkView = ({ url, number }: ListedPullRequest): HTMLElement =>
     element('span', { className: 'tip', ariaHidden: 'true' }, 'Open on GitHub'),
   );
 
+function avatarView({ name }: Account): HTMLElement {
+  const letters = element('span', { className: 'avatar', ariaHidden: 'true' }, initials(name));
+  const picture = element('img', { className: 'avatar', alt: '', src: 'avatar' });
+  picture.onerror = () => picture.replaceWith(letters);
+  return picture;
+}
+
+function accountView(account: Account): HTMLElement {
+  const { login, name, email } = account;
+  const details = [...(name === login ? [] : [name]), ...(email ? [email] : [])];
+  return element(
+    'div',
+    { className: 'account' },
+    avatarView(account),
+    element(
+      'div',
+      {},
+      element('h1', {}, login),
+      ...(details.length ? [element('p', {}, details.join(' \u00b7 '))] : []),
+    ),
+  );
+}
+
 const inboxLink = (): HTMLElement =>
   element(
     'a',
     {
-      className: 'inbox',
+      className: 'icon inbox',
       href: INBOX,
       target: '_blank',
       rel: 'noopener noreferrer',
+      ariaLabel: 'GitHub inbox',
     },
     icon('inbox'),
-    'Inbox',
+    element('span', { className: 'tip', ariaHidden: 'true' }, 'GitHub inbox'),
   );
 
 const rowView = (row: Row): HTMLElement =>
@@ -115,7 +139,7 @@ const rowView = (row: Row): HTMLElement =>
     linkView(row.item),
   );
 
-const sectionView = (title: string, rows: readonly Row[], empty: string): HTMLElement =>
+const sectionView = (title: string, rows: readonly Row[]): HTMLElement =>
   element(
     'section',
     {},
@@ -127,51 +151,72 @@ const sectionView = (title: string, rows: readonly Row[], empty: string): HTMLEl
     ),
     rows.length > 0
       ? element('ol', { className: 'pull-requests' }, ...rows.map(rowView))
-      : element('p', { className: 'empty' }, empty),
+      : emptyView(),
+  );
+
+export interface ListScreen {
+  root: HTMLElement;
+  stage: HTMLElement;
+  showCheck: (at: number, problem: string | null) => void;
+}
+
+const emptyView = (): HTMLElement =>
+  element(
+    'div',
+    { className: 'empty' },
+    icon('inbox'),
+    element('strong', {}, 'Nothing waits for your review'),
+    element('p', {}, 'Leave this page open. New pull requests show up here by themselves.'),
   );
 
 export function listScreen(
-  { login, name }: Account,
+  account: Account,
   queue: ReviewQueue,
-  isOpened: (index: number) => boolean,
-  open: (index: number) => void,
-): HTMLElement {
+  isOpened: (id: number) => boolean,
+  open: (id: number) => void,
+): ListScreen {
   const rows = queue.map(
-    (item, index): Row => ({
+    (item): Row => ({
       item,
-      isStarted: isOpened(index),
-      open: () => open(index),
+      isStarted: isOpened(item.id),
+      open: () => open(item.id),
     }),
   );
   const reviewed = rows.filter(({ item }) => item.verdict);
   const root = newRoot('list');
+  const check = element('p', { className: 'last-check' });
+  const stage = element(
+    'div',
+    { className: 'stage' },
+    element(
+      'div',
+      {},
+      sectionView(
+        'Needs your review',
+        rows.filter(({ item }) => !item.verdict),
+      ),
+      ...(reviewed.length > 0 ? [sectionView('Reviewed now', reviewed)] : []),
+    ),
+  );
   root.append(
     element(
       'header',
       { className: 'top' },
-      element(
-        'div',
-        { className: 'hello' },
-        element('h1', {}, `Hello, ${name}`),
-        element('p', {}, 'You review as ', element('strong', {}, login)),
-      ),
+      accountView(account),
       inboxLink(),
       themeButton(),
     ),
-    element(
-      'div',
-      { className: 'stage' },
-      element(
-        'div',
-        {},
-        sectionView(
-          'Needs your review',
-          rows.filter(({ item }) => !item.verdict),
-          'All done. Nothing waits for you.',
-        ),
-        ...(reviewed.length > 0 ? [sectionView('Reviewed now', reviewed, '')] : []),
-      ),
-    ),
+    stage,
+    check,
   );
-  return root;
+  return {
+    root,
+    stage,
+    showCheck: (at, problem) => {
+      const time = new Date(at).toLocaleTimeString([], { timeStyle: 'short' });
+      check.textContent = problem
+        ? `Could not check GitHub. ${problem}`
+        : `Last checked at ${time}`;
+    },
+  };
 }

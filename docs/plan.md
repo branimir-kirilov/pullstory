@@ -13,6 +13,8 @@ What is done and what comes next is in `TODO.md`.
 - A tour is written only when its pull request is opened, never all at once.
 - Going back to the list keeps the progress in each tour until the page is closed.
 - GitHub takes a pull request off the list after the review, so the next run starts without it.
+- The page asks GitHub again every minute, also in the background, and at once when the reader comes back to it. The title of the tab shows how many wait. It costs no tokens. Without a pull request the page stays open and waits.
+- When a review is requested again after a review, the pull request comes back as a new row with a new tour.
 
 ## Ideas for later
 
@@ -33,13 +35,14 @@ What is done and what comes next is in `TODO.md`.
 - **Five seconds to read.** "Looks good" and the answers of a check work only after 5 seconds, the first time. They look normal; an early click shakes the button and shows the time left on it. A comment is possible at once. Space and Enter go on when there is only one way forward.
 - **A comment is also possible after a check,** because the reader may not agree with the answer. It is the same comment as the one on the part.
 - **The tour uses ASD-STE100 Simplified Technical English.** Short sentences, active voice, one word for one thing.
+- **Every pull request opens.** Documents and tests get a tour only when there is no code, to save tokens. When there is no new text at all, such as in a rename, the page shows the files and goes to the review without Claude.
 - **Nothing is hidden behind a tap.** "What changed? Tap to see" was one more click and taught nothing.
 - **Wrong answers are red, right ones green,** with the words "Your answer" and "Right answer".
 - **The review is on the last card,** with a button for each verdict. A separate "Check my review" window was unclear. Each button asks to confirm in place, and says where the review goes, from which account, and how many files the tour did not show.
 - **Requesting changes needs a message.** The author has to know what to change.
 - **Confetti only after an approval was sent.** Not at the end of the tour, and not for a comment or a request for changes.
 - **Home icon** at the top right leads to the map. The GitHub arrow is at the end of the status line.
-- **Initials instead of a photo,** so that the page loads nothing from outside.
+- **The page loads nothing from outside.** The tool gets the reader's own avatar and serves it itself. The authors have initials.
 - **Vite only for development and the build.** Readers get the built files from our own small server.
 
 ## What we learned about the prompt

@@ -6,16 +6,16 @@ import { postedView, reviewView } from './review-view.ts';
 import { isDone } from './tour-state.ts';
 import type { TourView } from './views.ts';
 
-const uncoveredView = ({ uncovered, codeFiles }: TourPayload): Node =>
+const uncoveredView = ({ uncovered, codeFiles, scope }: TourPayload): Node =>
   uncovered.length === 0
-    ? element('p', {}, 'The tour covered every code file.')
+    ? element('p', {}, scope === 'code' ? 'The tour covered every code file.' : 'The tour covered every file.')
     : element(
         'details',
         {},
         element(
           'summary',
           {},
-          `The tour didn\u2019t cover ${uncovered.length} of ${countOf(codeFiles, 'code file')}`,
+          `The tour didn\u2019t cover ${uncovered.length} of ${countOf(codeFiles, scope === 'code' ? 'code file' : 'file')}`,
         ),
         element(
           'ul',
@@ -50,8 +50,12 @@ export function finishView(view: TourView): Node[] {
   if (posted && commentedParts(state).length === 0) return postedView(posted, view.list);
   return [
     element('h2', {}, 'What do you think of this PR?'),
-    element('p', {}, `${opinionOf(state)}.`),
-    element('p', {}, element('strong', {}, 'Try by hand: '), payload.tryByHand),
+    ...(payload.parts.length > 0
+      ? [element('p', {}, `${opinionOf(state)}.`)]
+      : []),
+    ...(payload.tryByHand
+      ? [element('p', {}, element('strong', {}, 'Try by hand: '), payload.tryByHand)]
+      : []),
     uncoveredView(payload),
     ...reviewView(view),
   ];

@@ -5,7 +5,7 @@ import { afterReading } from './reading.ts';
 import type { PartView } from './views.ts';
 
 export function partView(view: PartView): Node[] {
-  const { index, part, actions } = view;
+  const { payload, index, part, actions } = view;
   const { add, box } = commentBox(view);
   return [
     element('h2', {}, part.title),
@@ -22,7 +22,7 @@ export function partView(view: PartView): Node[] {
     element(
       'button',
       { type: 'button', className: 'link', onclick: () => actions.openCode(index) },
-      'See all the code for this part',
+      `See all the ${payload.scope === 'docs' ? 'text' : 'code'} for this part`,
     ),
     element(
       'div',

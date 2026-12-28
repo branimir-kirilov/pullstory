@@ -1,6 +1,7 @@
 import type { PartOnPage } from '../src/tour-payload.ts';
 import { element } from './dom.ts';
 import { countOf, formatNumber } from './format.ts';
+import { scopeNote } from './scope-note.ts';
 import { hasComment, isDone, isGood, isSeen, type PartState } from './tour-state.ts';
 import type { TourView } from './views.ts';
 
@@ -12,12 +13,13 @@ function progressOf(part: PartOnPage, state: PartState | undefined): string {
 }
 
 export function mapView({ payload, state, actions }: TourView): Node[] {
-  const { title, summary, pullRequest, codeLines, parts } = payload;
+  const { title, summary, pullRequest, codeLines, parts, scope } = payload;
+  const note = scopeNote(scope);
   const { additions, deletions, changedFiles } = pullRequest;
   const done = parts.filter((part, index) => isDone(part, state.parts[index]));
   return [
     element('h1', {}, title),
-    element('p', {}, summary),
+    ...(summary ? [element('p', {}, summary)] : []),
     element(
       'p',
       { className: 'counts' },
@@ -33,15 +35,23 @@ export function mapView({ payload, state, actions }: TourView): Node[] {
     element(
       'p',
       { className: 'code-lines' },
-      element('strong', {}, formatNumber(codeLines)),
-      ' of the added lines are code.',
+      ...(note
+        ? [note]
+        : [
+            element('strong', {}, formatNumber(codeLines)),
+            ' of the added lines are code.',
+          ]),
     ),
-    element(
-      'p',
-      { className: 'small progress' },
-      element('strong', {}, `${done.length} of ${parts.length}`),
-      ' parts done',
-    ),
+    ...(parts.length > 0
+      ? [
+          element(
+            'p',
+            { className: 'small progress' },
+            element('strong', {}, `${done.length} of ${parts.length}`),
+            ' parts done',
+          ),
+        ]
+      : []),
     element(
       'ol',
       { className: 'parts' },

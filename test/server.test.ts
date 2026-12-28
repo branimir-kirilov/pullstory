@@ -8,6 +8,7 @@ import { SAMPLE } from '../page/sample-tour.ts';
 import type { GitHubReview } from '../src/review.ts';
 import { readPage, startServer, type TourServer } from '../src/server.ts';
 import type { TourPayload } from '../src/tour-payload.ts';
+import { createBoard } from '../src/waiting-board.ts';
 
 let folder: string;
 let server: TourServer;
@@ -192,16 +193,23 @@ const waitingItem = (number: number) => ({
   checks: null,
 });
 
-test('lists the waiting pull requests, and opens each one only on demand', async () => {
+const waitingList = (...numbers: readonly number[]) => ({
+  account: { login: 'reader-example', name: 'Rea Reader' },
+  avatarUrl: null,
+  pullRequests: numbers.map(waitingItem),
+});
+
+test('lists the waiting pull requests, and opens each one only on demand', async (context) => {
   let opened: number[] = [];
   let isBroken = true;
+  let isOffline = true;
   const reviewed: number[] = [];
   const other = await startServer({
     page: new Map(),
-    waiting: {
-      account: { login: 'reader-example', name: 'Rea Reader' },
-      pullRequests: [waitingItem(7), waitingItem(8)],
-    },
+    waiting: createBoard(waitingList(7, 8), async () => {
+      if (isOffline) throw new Error('No network');
+      return waitingList(7, 9);
+    }),
     open: async (index) => {
       opened = [...opened, index];
       if (isBroken) throw new Error('No code');
@@ -213,6 +221,7 @@ test('lists the waiting pull requests, and opens each one only on demand', async
       return post(SAMPLE, review);
     },
   });
+  context.after(() => other.close());
   const verdicts = async () => {
     const { account, pullRequests } = await (await fetch(`${other.url}api/list`)).json();
     assert.equal(account.login, 'reader-example');
@@ -235,7 +244,14 @@ test('lists the waiting pull requests, and opens each one only on demand', async
   assert.equal(response.status, 200);
   assert.deepEqual(reviewed, [8]);
   assert.deepEqual(await verdicts(), [null, 'approve']);
-  await other.close();
+
+  const refresh = () => fetch(`${other.url}api/refresh`);
+  const offline = await refresh();
+  assert.deepEqual([offline.status, await offline.text()], [502, 'No network']);
+  isOffline = false;
+  const { pullRequests } = await (await refresh()).json();
+  assert.deepEqual(pullRequests.map(({ number }: { number: number }) => number), [7, 9, 8]);
+  assert.equal((await fetch(`${other.url}api/tour/${pullRequests[1].id}`)).status, 200);
 });
 
 test('has no list for a single pull request', async () => {

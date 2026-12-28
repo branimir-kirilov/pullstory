@@ -1,11 +1,13 @@
 import type { PullRequest } from '../src/types.ts';
 import { element } from './dom.ts';
 import { initials, timeAgo } from './format.ts';
+import { iconButton, listButton } from './icon-button.ts';
 import { icon } from './icons.ts';
 import { themeButton } from './theme.ts';
 
 export interface HeaderActions {
   goHome: () => void;
+  goToList: (() => void) | null;
   openDescription: () => void;
 }
 
@@ -19,7 +21,7 @@ const statusOf = ({ number, createdAt }: PullRequest): string =>
 
 export function createHeader(
   pullRequest: PullRequest,
-  { goHome, openDescription }: HeaderActions,
+  { goHome, goToList, openDescription }: HeaderActions,
 ): Header {
   const { author, url, createdAt } = pullRequest;
   const about = element(
@@ -51,19 +53,18 @@ export function createHeader(
     icon('out'),
   );
   const place = element('span', { className: 'position', ariaLive: 'polite' });
-  const home = element(
-    'button',
-    {
-      type: 'button',
-      className: 'icon',
-      title: 'All parts',
-      ariaLabel: 'All parts',
-      onclick: goHome,
-    },
-    icon('home'),
-  );
+  const home = iconButton('home', 'All parts', goHome);
   return {
-    node: element('header', { className: 'top' }, about, link, place, themeButton(), home),
+    node: element(
+      'header',
+      { className: 'top' },
+      about,
+      link,
+      place,
+      themeButton(),
+      home,
+      ...(goToList ? [listButton(goToList)] : []),
+    ),
     show: (position, isHome) => {
       place.textContent = position;
       home.hidden = isHome;

@@ -7,7 +7,6 @@ import { finishedNote } from './verdicts.ts';
 interface FrameActions extends HeaderActions {
   goBack: () => void;
   goOn: () => void;
-  hasList: boolean;
 }
 
 export interface Frame {
@@ -31,7 +30,7 @@ export function createFrame(
   const header = createHeader(pullRequest, actions);
   const bars = parts.map(() => element('i'));
   const stage = element('div', { className: 'stage' });
-  const back = element('button', { type: 'button', onclick: actions.goBack });
+  const back = element('button', { type: 'button', onclick: actions.goBack }, 'Back');
   const next = element('button', { type: 'button', onclick: actions.goOn });
   const note = finishedNote(pullRequest);
   root.replaceChildren(
@@ -43,8 +42,7 @@ export function createFrame(
   );
 
   const showNavigation = (step: Step, state: TourState): void => {
-    back.hidden = step.kind === 'map' && !actions.hasList;
-    back.textContent = step.kind === 'map' ? 'All PRs' : 'Back';
+    back.hidden = step.kind === 'map';
     next.disabled = !canGoOn(step, state);
     next.textContent = step.kind === 'map' ? startLabel(parts, state) : 'Next';
     next.className = step.kind === 'map' ? 'button primary' : '';

@@ -1,14 +1,14 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { defineConfig, type Plugin, type ViteDevServer } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import solid from 'vite-plugin-solid';
+import { demoPulls } from './src/demo/demo.ts';
 
 const savedTour = process.env.PULLSTORY_TOUR;
 
-async function readTour(server: ViteDevServer): Promise<string> {
+async function readTour(): Promise<string> {
   if (savedTour) return readFile(savedTour, 'utf8');
-  const { SAMPLE } = await server.ssrLoadModule('/sample-tour.ts');
-  return JSON.stringify(SAMPLE);
+  return JSON.stringify(demoPulls()[0]?.payload);
 }
 
 const tourForDevelopment = (): Plugin => ({
@@ -22,7 +22,7 @@ const tourForDevelopment = (): Plugin => ({
       response.end('null');
     });
     server.middlewares.use('/api/tour', (_request, response, next) => {
-      readTour(server)
+      readTour()
         .then((tour) => {
           response.setHeader('Content-Type', 'application/json');
           response.end(tour);

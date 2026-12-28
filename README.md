@@ -17,6 +17,12 @@ npx pullstory https://github.com/owner/repo/pull/123
 
 A plain number uses the repository of the current folder.
 
+To try it first, without GitHub or Claude:
+
+```sh
+npx pullstory --demo
+```
+
 ## You need
 
 - Node 22.18 or newer
@@ -38,7 +44,8 @@ A plain number uses the repository of the current folder.
 | Space, Enter | Looks good, or go on |
 | C | Write a comment |
 | 1, 2, 3 | Answer a question |
-| Esc | Leave the comment |
+| A, R, C | On the last card: approve, request changes or comment. You confirm before it is sent |
+| Esc | Leave the comment, or cancel the review |
 
 ## Options
 
@@ -49,6 +56,7 @@ A plain number uses the repository of the current folder.
 | `--dry-run` | Shows how much would be sent, and sends nothing |
 | `--print` | Prints the tour as text and stops |
 | `--save <file>` | Saves the tour data to a file and stops |
+| `--demo` | Shows made-up pull requests. Nothing goes to GitHub or Claude |
 | `--no-open` | Prints the address and doesn't open the browser |
 
 `--dry-run`, `--print` and `--save` need a pull request.

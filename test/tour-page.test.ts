@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { finishedNote, unseenFiles, whatIsMissing, whyOnlyComment } from '../page/review/verdicts.ts';
 import { opinionOf } from '../page/review/part-comments.ts';
 import { reviewRequest } from '../page/review/review-request.ts';
-import { SAMPLE, SAMPLE_CHECKED } from '../page/sample-tour.ts';
+import { SAMPLE, SAMPLE_CHECKED } from './sample-tour.ts';
 import {
   afterPosting,
   afterReadingStep,

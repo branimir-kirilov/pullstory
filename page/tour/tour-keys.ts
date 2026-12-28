@@ -2,16 +2,16 @@ import { onCleanup, onMount } from 'solid-js';
 import { canComment, canGoOn } from './tour-state.ts';
 import type { Tour } from './tour.ts';
 
-export function spaceAction({ step, state }: Tour): 'Next' | 'Looks good' | null {
+export function spaceAction({ step, state }: Tour): 'Continue' | 'Looks good' | null {
   if (step.kind === 'map' || step.kind === 'finish') return null;
-  if (canGoOn(step, state)) return 'Next';
+  if (canGoOn(step, state)) return 'Continue';
   const isPlain = step.kind === 'part' && !state.parts[step.part]?.isWriting;
   return isPlain ? 'Looks good' : null;
 }
 
 function proceed(tour: Tour): void {
   const action = spaceAction(tour);
-  if (action === 'Next') tour.goOn();
+  if (action === 'Continue') tour.goOn();
   if (action === 'Looks good') {
     document.querySelector<HTMLElement>('[data-waits]')?.click();
   }
@@ -36,17 +36,37 @@ function writeComment(tour: Tour): void {
   document.querySelector<HTMLElement>('.stage textarea')?.focus();
 }
 
+function cancelReview(tour: Tour): void {
+  if (!tour.state.review.isPosting) tour.changeReview({ confirming: null });
+}
+
+const letterOf = ({ key, code }: KeyboardEvent): string =>
+  (/^[a-z]$/i.test(key) ? key : code.replace(/^Key/, '')).toLowerCase();
+
+function useLetter(tour: Tour, letter: string): void {
+  if (tour.step.kind !== 'finish') {
+    if (letter === 'c') writeComment(tour);
+    return;
+  }
+  document
+    .querySelector<HTMLElement>(`.verdicts [data-hotkey="${CSS.escape(letter)}"]`)
+    ?.click();
+}
+
 export function useTourKeys(tour: Tour): void {
   const useKey = (event: KeyboardEvent): void => {
-    const { key, code, target, repeat } = event;
+    const { key, target, repeat } = event;
+    const letter = letterOf(event);
     if (document.querySelector('dialog[open]')) return;
     if (target instanceof HTMLTextAreaElement) return;
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (key === 'ArrowLeft') tour.goBack();
     if (key === 'ArrowRight') tour.goOn();
-    if (code === 'KeyC' || key.toLowerCase() === 'c') {
+    if (key === 'Escape' && tour.state.review.confirming) return cancelReview(tour);
+    if (/^[a-z]$/.test(letter)) {
       event.preventDefault();
-      return writeComment(tour);
+      if (!repeat) useLetter(tour, letter);
+      return;
     }
     const place = answerKeys(tour).indexOf(key);
     if (place !== -1 && !repeat) return answer(place);

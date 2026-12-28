@@ -55,8 +55,10 @@ function VerdictButtons(props: { tour: Tour; choose: (verdict: Verdict) => void 
               type="button"
               class={`button ${verdict}`}
               disabled={reason !== null && verdict !== 'comment'}
+              data-hotkey={VERDICTS[verdict].hotkey}
               onClick={() => props.choose(verdict)}
             >
+              <kbd aria-hidden="true">{VERDICTS[verdict].hotkey.toUpperCase()}</kbd>
               {VERDICTS[verdict].label}
             </button>
           )}

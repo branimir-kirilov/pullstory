@@ -60,7 +60,7 @@ async function writeTour(
   return answer;
 }
 
-const tourWithoutParts = (
+export const tourWithoutParts = (
   { title }: PullRequest,
   files: readonly FileDiff[],
 ): CheckedTour => ({

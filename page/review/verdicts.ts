@@ -3,6 +3,7 @@ import type { TourPayload } from '../../src/tour/tour-payload.ts';
 import type { PullRequest } from '../../src/shared/types.ts';
 
 interface VerdictTexts {
+  hotkey: string;
   label: string;
   question: string;
   confirm: string;
@@ -13,6 +14,7 @@ interface VerdictTexts {
 
 export const VERDICTS: Record<Verdict, VerdictTexts> = {
   approve: {
+    hotkey: 'a',
     label: 'Approve',
     question: 'Approve',
     confirm: 'Yes, approve',
@@ -21,6 +23,7 @@ export const VERDICTS: Record<Verdict, VerdictTexts> = {
     short: 'Approved',
   },
   'request-changes': {
+    hotkey: 'r',
     label: 'Request changes',
     question: 'Request changes on',
     confirm: 'Yes, request changes',
@@ -29,6 +32,7 @@ export const VERDICTS: Record<Verdict, VerdictTexts> = {
     short: 'Changes requested',
   },
   comment: {
+    hotkey: 'c',
     label: 'Comment',
     question: 'Comment on',
     confirm: 'Yes, comment',

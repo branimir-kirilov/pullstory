@@ -12,7 +12,7 @@ const Hint = (props: { keys: readonly string[]; label: string }) => (
 
 const WritingHints = () => (
   <>
-    <Hint keys={['Enter']} label="Save and go on" />
+    <Hint keys={['Enter']} label="Save and continue" />
     <Hint keys={['Shift', 'Enter']} label="New line" />
     <Hint keys={['Esc']} label="Cancel" />
   </>

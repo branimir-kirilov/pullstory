@@ -2,7 +2,7 @@ import { For, Show } from 'solid-js';
 import type { CheckOnPage, FindLineOnPage } from '../../src/tour/tour-payload.ts';
 import type { QuizCheck } from '../../src/tour/tour.ts';
 import { CodeView } from '../code/code-view.tsx';
-import { AddComment, CommentActions } from './comment-actions.tsx';
+import { AddComment, CommentActions, ContinueButton } from './comment-actions.tsx';
 import { ReadingButton, resultOf } from './reading-button.tsx';
 import type { Tour } from './tour.ts';
 
@@ -79,7 +79,8 @@ export function CheckView(props: CheckViewProps) {
           {check.why}
         </p>
         <CommentActions tour={props.tour} part={props.index}>
-          <div class="actions single">
+          <div class="actions answered">
+            <ContinueButton tour={props.tour} />
             <AddComment tour={props.tour} part={props.index} />
           </div>
         </CommentActions>

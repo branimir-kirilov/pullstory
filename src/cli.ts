@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { AVATAR, fetchAvatar } from './github/avatar.ts';
 import { fetchEmail } from './github/email.ts';
+import { createDemo } from './demo/demo.ts';
 import { postReview } from './github/github.ts';
 import { makeTour, readSource, type TourOptions } from './tour/make-tour.ts';
 import { openBrowser } from './shared/open-browser.ts';
@@ -24,7 +25,8 @@ Without a pull request it lists the ones that wait for your review.
   --dry-run       Show how much would be sent, and send nothing
   --print         Print the tour as text and stop
   --save <file>   Save the tour for the development page and stop
-  --no-open       Don't open the browser`;
+  --no-open       Don't open the browser
+  --demo          Try it with made-up pull requests, without GitHub or Claude`;
 
 const PAGE_FOLDER = fileURLToPath(new URL('../dist/page', import.meta.url));
 
@@ -38,18 +40,19 @@ const readArguments = () =>
       print: { type: 'boolean', default: false },
       save: { type: 'string' },
       'no-open': { type: 'boolean', default: false },
+      demo: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
     },
   });
 
+const post: TourServerOptions['post'] = ({ pullRequest }, review) =>
+  postReview(pullRequest, review);
+
 async function showPage(
-  options: Omit<TourServerOptions, 'post'>,
+  options: TourServerOptions,
   opensBrowser: boolean,
 ): Promise<void> {
-  const { url } = await startServer({
-    ...options,
-    post: ({ pullRequest }, review) => postReview(pullRequest, review),
-  });
+  const { url } = await startServer(options);
   process.stdout.write(`${url}\n`);
   say('Press Ctrl+C to stop.');
   if (!opensBrowser) return;
@@ -78,7 +81,13 @@ async function showList(options: TourOptions, opensBrowser: boolean): Promise<vo
   };
   const open = async (id: number) =>
     (await makeTour(await sourceOf(id), options)).payload;
-  await showPage({ page, waiting, preview, open }, opensBrowser);
+  await showPage({ page, waiting, preview, open, post }, opensBrowser);
+}
+
+async function showDemo(opensBrowser: boolean): Promise<void> {
+  const page = await readPage(PAGE_FOLDER);
+  say('This is a demo with made-up pull requests. Nothing goes to GitHub or Claude.');
+  await showPage({ page, ...createDemo() }, opensBrowser);
 }
 
 async function main(): Promise<void> {
@@ -86,6 +95,8 @@ async function main(): Promise<void> {
   const [reference] = positionals;
   const isTextOnly = values.print || Boolean(values.save) || values['dry-run'];
   if (values.help) return void process.stdout.write(`${USAGE}\n`);
+  if (values.demo && (reference || isTextOnly)) throw new Error(USAGE);
+  if (values.demo) return showDemo(!values['no-open']);
   if (positionals.length > 1 || (!reference && isTextOnly)) throw new Error(USAGE);
   if (!reference) return showList(values, !values['no-open']);
 
@@ -107,6 +118,7 @@ async function main(): Promise<void> {
         waiting: null,
         preview: async () => buildPreview(source.pullRequest, source.story),
         open: async () => payload,
+        post,
       },
       !values['no-open'],
     );

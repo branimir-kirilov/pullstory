@@ -27,6 +27,7 @@ Read `TODO.md` and `docs/plan.md` before you plan or build something. `TODO.md` 
 | `src/diff` | The diff, and which of its files matter |
 | `src/tour` | From the diff to the finished tour |
 | `src/claude` | The call to Claude, and the saved answers |
+| `src/demo` | Made-up pull requests |
 | `src/server` | The local server |
 | `src/shared` | Types and small helpers |
 | `page/list` | The list of pull requests, and the card while a tour is made |
@@ -42,7 +43,7 @@ Read `TODO.md` and `docs/plan.md` before you plan or build something. `TODO.md` 
 - `page/list/review-list.ts`: the list of waiting pull requests, and the way between them. Each tour stays in memory, so its progress is kept.
 - `page/list/opening-view.tsx`: the card while a tour is made. `api/preview` gives the facts from GitHub in a second or two, `api/tour` gives the tour when Claude is ready.
 - The page says "chapter". The code, the prompt and the saved tours say "part", so that saved tours stay valid.
-- `page/sample-tour.ts`: the made-up pull request. It goes through the same checks as a real one.
+- `src/demo/demo.ts`: the made-up pull requests for `--demo` and `npm run dev`. They go through the same checks as real ones. `test/sample-tour.ts` is a smaller one for the tests.
 - `src/server/server.ts` listens only on 127.0.0.1. Every request needs the secret of the run in its path and the right host name. The page can load only its own files. It can send one thing: a review, and only from the page itself.
 - `src/github/review.ts` turns the reader's comments on the parts into a GitHub review. The page sends the number of the part and the text; the server decides the file and the line. `src/github/github.ts` posts it with `gh`. Before an approval or a request for changes it makes sure that the pull request is still open and has no new commits.
 

@@ -4,7 +4,7 @@ import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { SAMPLE } from '../page/sample-tour.ts';
+import { SAMPLE } from './sample-tour.ts';
 import type { GitHubReview } from '../src/github/review.ts';
 import { readPage, startServer, type TourServer } from '../src/server/server.ts';
 import type { TourPayload } from '../src/tour/tour-payload.ts';

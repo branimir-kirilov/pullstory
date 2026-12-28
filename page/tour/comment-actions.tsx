@@ -74,7 +74,7 @@ function CommentEditor(props: CommentProps) {
           disabled={!canSave()}
           onClick={save}
         >
-          Save and go on
+          Save and continue
           <small>Sent with your review at the end</small>
         </button>
       </div>
@@ -89,19 +89,33 @@ function CommentEditor(props: CommentProps) {
   );
 }
 
+export const ContinueButton = (props: { tour: Tour }) => (
+  <button
+    type="button"
+    class="button primary"
+    title="Space or Enter"
+    onClick={() => props.tour.goOn()}
+  >
+    Continue
+  </button>
+);
+
 const SavedComment = (props: CommentProps) => (
   <>
     <p class="note">
       <strong>Your comment</strong>
       {partOf(props)?.comment.trim()}
     </p>
-    <div class="actions">
-      <button type="button" class="button" onClick={() => remove(props)}>
-        Remove
-      </button>
-      <button type="button" class="button" onClick={() => edit(props)}>
+    <div class="note-actions">
+      <button type="button" class="link" onClick={() => edit(props)}>
         Edit
       </button>
+      <button type="button" class="link" onClick={() => remove(props)}>
+        Remove
+      </button>
+    </div>
+    <div class="actions single">
+      <ContinueButton tour={props.tour} />
     </div>
   </>
 );

@@ -61,7 +61,8 @@ Last updated: 2026-12-28. The reasons, ideas and lessons are in `docs/plan.md`.
   - [ ] Keep the saved tours of each provider apart
   - [ ] Compare the tours of both on the same pull requests
 - [ ] Publish to npm
-  - [ ] A demo with a public pull request
+  - [x] `--demo`: the whole flow with made-up pull requests, without GitHub or Claude
+  - [ ] Record it as a GIF for the README, and put it at a public address
   - [ ] Size audit of the package: what is in it and what is big, both as a download and on disk. The code colors for each language are the likely part
   - [ ] If it is too big, compare ways to shrink it: fewer languages, one theme for each mode, a lighter highlighter
   - [x] License, README for users, licenses of the packages in the page

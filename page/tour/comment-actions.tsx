@@ -17,7 +17,7 @@ const remove = ({ tour, part }: CommentProps): void =>
 const edit = ({ tour, part }: CommentProps): void =>
   tour.changePart(part, { isWriting: true });
 
-function CommentEditor(props: CommentProps) {
+export function CommentEditor(props: CommentProps) {
   let box!: HTMLTextAreaElement;
   const textBefore = partOf(props)?.comment ?? '';
   const [isAsking, setIsAsking] = createSignal(false);
@@ -66,6 +66,7 @@ function CommentEditor(props: CommentProps) {
       />
       <div class="actions">
         <button type="button" class="button" onClick={cancel}>
+          <kbd aria-hidden="true">Esc</kbd>
           Cancel
         </button>
         <button
@@ -74,8 +75,11 @@ function CommentEditor(props: CommentProps) {
           disabled={!canSave()}
           onClick={save}
         >
-          Save and continue
-          <small>Sent with your review at the end</small>
+          <kbd aria-hidden="true">Enter</kbd>
+          <span>
+            Save and continue
+            <small>Sent with your review at the end</small>
+          </span>
         </button>
       </div>
       <Show when={isAsking()}>
@@ -96,6 +100,7 @@ export const ContinueButton = (props: { tour: Tour }) => (
     title="Space or Enter"
     onClick={() => props.tour.goOn()}
   >
+    <kbd aria-hidden="true">Space</kbd>
     Continue
   </button>
 );
@@ -133,6 +138,7 @@ export const CommentActions = (props: CommentProps & { children: JSX.Element }) 
 
 export const AddComment = (props: CommentProps) => (
   <button type="button" class="button" onClick={() => edit(props)}>
-    Add a comment
+    <kbd aria-hidden="true">C</kbd>
+    {hasComment(partOf(props)) ? 'Edit your comment' : 'Add a comment'}
   </button>
 );

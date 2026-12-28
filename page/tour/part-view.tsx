@@ -35,6 +35,7 @@ export const PartView = (props: PartViewProps) => (
           title="Space or Enter"
           onClick={() => props.tour.markGood(props.index)}
         >
+          <kbd aria-hidden="true">Space</kbd>
           Looks good
         </ReadingButton>
         <AddComment tour={props.tour} part={props.index} />

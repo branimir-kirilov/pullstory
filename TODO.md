@@ -45,6 +45,7 @@ Last updated: 2026-12-28. The reasons, ideas and lessons are in `docs/plan.md`.
 
 - [ ] Read a few new tours: is the Simplified Technical English good, and are the facts still right?
 - [ ] Approve or request changes on a real pull request, from another account than the author's
+- [ ] Handle new commits in the page: say that the tour is old and offer a new one. Now the review is refused with "Run pullstory again"
 - [ ] Risk score for each pull request, shown on the first page
   - [ ] From the files it touches: payments, login and permissions, database changes, settings, code that many files use
   - [ ] From other facts: size, no changed tests, failed checks, age, how often these files changed or broke before
@@ -71,7 +72,6 @@ Last updated: 2026-12-28. The reasons, ideas and lessons are in `docs/plan.md`.
 
 ## Small things
 
-- [ ] Offer a new tour in the page when there are new commits
 - [ ] Test on a real pull request: a comment on a chapter without a message
 - [ ] Test on Windows and Linux
 - [ ] Remember the chosen theme between runs

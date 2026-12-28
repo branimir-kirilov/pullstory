@@ -34,7 +34,6 @@ npx pullstory --demo
 - pullstory has no server and no account. The page runs on your computer, at an address with a new secret for each run.
 - The description and the changed code go to Claude, through your own Claude Code. This counts toward your Claude usage. A tour is saved on your computer, so the same pull request is free the second time.
 - Nothing goes to GitHub before you choose a verdict on the last card and confirm it. The review comes from your own `gh` account.
-- If the pull request got new commits, you can't approve it or request changes from the old tour. Run pullstory again.
 
 ## Keys
 

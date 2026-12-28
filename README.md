@@ -31,20 +31,9 @@ npx pullstory --demo
 
 ## What it does with your data
 
-- pullstory has no server and no account. The page runs on your computer, at an address with a new secret for each run.
+- pullstory has no server and no account. The page runs only on your computer. Its address is random and changes on each run, so other websites and programs can't guess it.
 - The description and the changed code go to Claude, through your own Claude Code. This counts toward your Claude usage. A tour is saved on your computer, so the same pull request is free the second time.
 - Nothing goes to GitHub before you choose a verdict on the last card and confirm it. The review comes from your own `gh` account.
-
-## Keys
-
-| Key | What it does |
-| --- | --- |
-| ← → | Move between the cards |
-| Space, Enter | Looks good, or go on |
-| C | Write a comment |
-| 1, 2, 3 | Answer a question |
-| A, R, C | On the last card: approve, request changes or comment. You confirm before it is sent |
-| Esc | Leave the comment, or cancel the review |
 
 ## Options
 

@@ -78,6 +78,7 @@ Last updated: 2026-12-28. The reasons, ideas and lessons are in `docs/plan.md`.
 
 ## Maybe later
 
+- [ ] Review from a phone: an app, or a tunnel to the page on the computer. Think about safety first, because the page can send reviews
 - [ ] `--lock`: hard to leave until the review is done
 - [ ] `--brainrot`: a moving game strip to keep attention
 - [ ] History of earlier tours

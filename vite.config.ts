@@ -26,7 +26,8 @@ const tourForDevelopment = (): Plugin => ({
 
 export default defineConfig({
   root: fileURLToPath(new URL('./page', import.meta.url)),
+  base: './',
   server: { host: '127.0.0.1' },
-  build: { outDir: '../dist/page', emptyOutDir: true },
+  build: { outDir: '../dist/page', emptyOutDir: true, chunkSizeWarningLimit: 1000 },
   plugins: [tourForDevelopment()],
 });

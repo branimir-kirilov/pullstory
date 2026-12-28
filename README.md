@@ -2,7 +2,7 @@
 
 Turn a pull request into a guided tour that you tap through.
 
-Work in progress. For now it writes the tour and prints it as text. The page works in development only.
+Work in progress. It writes the tour and opens it in your browser. It can't post to GitHub yet.
 
 ## Needs
 
@@ -25,11 +25,15 @@ A plain number uses the repository of the current folder.
 | `--model <name>` | The Claude model. Default: `sonnet` |
 | `--fresh` | Writes the tour again, also when it is saved |
 | `--dry-run` | Shows how much would be sent, and sends nothing |
-| `--save <file>` | Also saves the tour for the page |
+| `--print` | Prints the tour as text and stops |
+| `--save <file>` | Saves the tour for the development page and stops |
+| `--no-open` | Prints the address and doesn't open the browser |
 
 The description and the changed code go to Claude through your own Claude Code. Nothing is posted to GitHub.
 
-## The page
+The page runs only on your computer, at an address with a new secret for each run. Press Ctrl+C to stop it.
+
+## Work on the page
 
 ```sh
 npm run dev

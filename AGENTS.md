@@ -8,6 +8,7 @@ Read `docs/plan.md` before you plan or build something. It holds what is done, w
 
 | Command | What it does |
 | --- | --- |
+| `npm run story -- <PR>` | Writes a tour, or uses the saved one, and opens the page. Uses tokens the first time |
 | `npm run story -- <PR> --dry-run` | Shows how much would be sent. Costs nothing |
 | `npm run story -- <PR> --save <file>` | Writes a tour and saves it for the page. Uses tokens the first time |
 | `npm run dev` | Shows the page with a made-up pull request |
@@ -16,11 +17,12 @@ Read `docs/plan.md` before you plan or build something. It holds what is done, w
 
 ## How it works
 
-`gh` gets the pull request and its diff → `src/diff.ts` parses it → `src/classify.ts` keeps the code and leaves out tests, docs and generated files → `src/story-input.ts` writes the numbered text → `src/claude.ts` makes one call with `src/tour-prompt.ts` → `src/check-tour.ts` checks the answer → `src/tour-payload.ts` cuts out the code → `page/` shows it. `src/cache.ts` saves Claude's answer, so the same input is free the second time.
+`gh` gets the pull request and its diff → `src/diff.ts` parses it → `src/classify.ts` keeps the code and leaves out tests, docs and generated files → `src/story-input.ts` writes the numbered text → `src/claude.ts` makes one call with `src/tour-prompt.ts` → `src/check-tour.ts` checks the answer → `src/tour-payload.ts` cuts out the code → `src/server.ts` serves the built page and the tour → `page/` shows it. `src/cache.ts` saves Claude's answer, so the same input is free the second time.
 
 - `src/tour.ts`: the data that Claude writes. `src/tour-payload.ts`: the data that the page gets.
 - `page/tour-state.ts`: the rules of the tour, without the browser. `page/tour.ts` runs it. The `*-view.ts` files only draw.
 - `page/sample-tour.ts`: the made-up pull request. It goes through the same checks as a real one.
+- `src/server.ts` listens only on 127.0.0.1. Every request needs the secret of the run in its path and the right host name. The page can load only its own files.
 
 ## Rules
 

@@ -3,7 +3,7 @@ import { element } from './dom.ts';
 import { startTour } from './tour.ts';
 
 async function loadTour(): Promise<TourPayload> {
-  const response = await fetch('/api/tour');
+  const response = await fetch('api/tour');
   if (!response.ok) throw new Error(`The tour did not load (${response.status}).`);
   return (await response.json()) as TourPayload;
 }

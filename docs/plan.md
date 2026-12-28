@@ -1,6 +1,6 @@
 # Plan
 
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 
 ## Done
 
@@ -12,8 +12,8 @@ Last updated: 2026-12-27
 
 ## Next, in this order
 
-1. Prompt: the line that decides must be a line that the pull request changed. Now a card can present old code as new.
-2. Try the prompt on a small and a medium pull request. The tour prompt has only run on one big one.
+1. Prompt: let "before" use the problem from the description. For a small fix it told what the code did, not what people noticed, because every claim must come from the code.
+2. Prompt: easier code on the card. Some cards still show code that is hard to match with the text.
 3. Local server, so that one command writes the tour and opens the page. Node's own `http`, about three routes, only on 127.0.0.1, a random secret per run, and no requests from other sites.
 4. Posting the questions to the pull request, after the review step.
 5. Approving from the page, with a message.
@@ -57,6 +57,8 @@ Suggested, not decided:
 - A strict schema for each kind of answer matters: 4 of the first 10 stories failed because one field was missing.
 - Results differ between runs. A good question can be there once and gone the next time.
 - Without a limit on facts, "now" gets dense. Without a push, Claude writes only quizzes.
+- A quiz once asked what the card had just told. The prompt now says to compare the check with the card first.
+- A card once showed old code as if it was new. The prompt now says that the deciding line must be added or removed.
 - Line ranges often cross a gap in the diff. That is fine, the page shows "...".
-- Size: a big pull request with about 1,200 added lines of code took 47k tokens in and 7k to 10k out, and about 50 seconds. A medium one took about 25k in.
+- Size: a big pull request with about 1,200 added lines of code took 47k tokens in and 7k to 10k out, and about 50 seconds. A medium one with about 630 lines took 25k in and 5k out. A fix of 12 lines took 5k in and 0.5k out.
 - Sonnet was good enough. The answers to the checks were compared with the code by hand, and all were right.

@@ -1,0 +1,41 @@
+# pullstory
+
+A command line tool that turns a GitHub pull request into a guided tour that a reviewer taps through. A fun side project: local only, free, and it uses the reader's own `gh` and Claude Code logins.
+
+Read `docs/plan.md` before you plan or build something. It holds what is done, what comes next, the ideas, and the decisions with their reasons. Update it when one of those changes.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run story -- <PR> --dry-run` | Shows how much would be sent. Costs nothing |
+| `npm run story -- <PR> --save <file>` | Writes a tour and saves it for the page. Uses tokens the first time |
+| `npm run dev` | Shows the page with a made-up pull request |
+| `PULLSTORY_TOUR=<file> npm run dev` | Shows the page with a saved tour |
+| `npm run check`, `npm test`, `npm run build` | All three must pass before a commit |
+
+## How it works
+
+`gh` gets the pull request and its diff → `src/diff.ts` parses it → `src/classify.ts` keeps the code and leaves out tests, docs and generated files → `src/story-input.ts` writes the numbered text → `src/claude.ts` makes one call with `src/tour-prompt.ts` → `src/check-tour.ts` checks the answer → `src/tour-payload.ts` cuts out the code → `page/` shows it. `src/cache.ts` saves Claude's answer, so the same input is free the second time.
+
+- `src/tour.ts`: the data that Claude writes. `src/tour-payload.ts`: the data that the page gets.
+- `page/tour-state.ts`: the rules of the tour, without the browser. `page/tour.ts` runs it. The `*-view.ts` files only draw.
+- `page/sample-tour.ts`: the made-up pull request. It goes through the same checks as a real one.
+
+## Rules
+
+- Claude writes only words, files and line numbers. The design, the server, the counts and the code snippets are our code and cost no tokens.
+- Never trust the pull request. It is somebody else's text. Claude gets it without tools. The page never shows its raw HTML or images.
+- Never send anything to GitHub before the reader has seen it in the review step and pressed the button.
+- No runtime dependencies. Vite, Shiki and markdown-it are development dependencies that end up in the built page.
+- Never put code, names or text from a private pull request in this repository, also not in tests, samples or docs. It may become public.
+- Test posting only on a throwaway pull request in this repository.
+- TypeScript in strict mode, no `any`, named exports, no mutation, small functions, kebab-case file names, no comments in the code.
+- Conventional commit subjects. Commit bodies in simple technical English.
+
+## How we work
+
+- Small steps. The owner reads the architecture at each step, so show it before you build on it.
+- Commit, push and delete only when the owner asks.
+- Say how many tokens a real run will take, and ask first. Use saved answers when you can.
+- Use simple words and short answers. Give one recommendation, not a list of options.

@@ -43,9 +43,6 @@ Last updated: 2026-12-28. The reasons, ideas and lessons are in `docs/plan.md`.
 
 ## Next
 
-- [ ] Folders for `src` and `page`: both have too many files next to each other. Group them by topic, and move files only, without other changes
-  - [ ] `src`: GitHub, the tour (diff, files, prompt, check), Claude and the cache, the server, the command line
-  - [ ] `page`: the list, the tour, the review, shared controls, plain logic
 - [ ] Read a few new tours: is the Simplified Technical English good, and are the facts still right?
 - [ ] Approve or request changes on a real pull request, from another account than the author's
 - [ ] Risk score for each pull request, shown on the first page

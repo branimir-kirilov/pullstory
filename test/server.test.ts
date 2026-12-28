@@ -5,10 +5,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { SAMPLE } from '../page/sample-tour.ts';
-import type { GitHubReview } from '../src/review.ts';
-import { readPage, startServer, type TourServer } from '../src/server.ts';
-import type { TourPayload } from '../src/tour-payload.ts';
-import { createBoard } from '../src/waiting-board.ts';
+import type { GitHubReview } from '../src/github/review.ts';
+import { readPage, startServer, type TourServer } from '../src/server/server.ts';
+import type { TourPayload } from '../src/tour/tour-payload.ts';
+import { createBoard } from '../src/github/waiting-board.ts';
 
 let folder: string;
 let server: TourServer;

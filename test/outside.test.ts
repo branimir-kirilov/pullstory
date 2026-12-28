@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readClaudeAnswer } from '../src/claude.ts';
-import { reviewEndpoint, toGhArgument, toPullRequest, whyNotCurrent } from '../src/github.ts';
+import { readClaudeAnswer } from '../src/claude/claude.ts';
+import { reviewEndpoint, toGhArgument, toPullRequest, whyNotCurrent } from '../src/github/github.ts';
 
 test('accepts numbers and links', () => {
   assert.equal(toGhArgument('12'), '12');

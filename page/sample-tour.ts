@@ -1,6 +1,6 @@
-import { checkTour } from '../src/check-tour.ts';
-import { parseDiff } from '../src/diff.ts';
-import { buildPayload } from '../src/tour-payload.ts';
+import { checkTour } from '../src/tour/check-tour.ts';
+import { parseDiff } from '../src/diff/diff.ts';
+import { buildPayload } from '../src/tour/tour-payload.ts';
 
 const TWO_DAYS_AGO = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
 

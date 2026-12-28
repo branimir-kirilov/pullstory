@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, mock, test } from 'node:test';
-import { fetchAvatar } from '../src/avatar.ts';
-import { primaryEmail } from '../src/email.ts';
+import { fetchAvatar } from '../src/github/avatar.ts';
+import { primaryEmail } from '../src/github/email.ts';
 
 const URL = 'https://avatars.example.com/u/1';
 

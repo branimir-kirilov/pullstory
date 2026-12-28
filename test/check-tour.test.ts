@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { blocksIn, checkTour } from '../src/check-tour.ts';
-import { isChoosable } from '../src/choosable.ts';
-import { parseDiff } from '../src/diff.ts';
+import { blocksIn, checkTour } from '../src/tour/check-tour.ts';
+import { isChoosable } from '../src/diff/choosable.ts';
+import { parseDiff } from '../src/diff/diff.ts';
 import { DIFF } from './fixture.ts';
 
 const files = parseDiff(DIFF);

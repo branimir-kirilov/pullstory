@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { initials, readableTitle, timeAgo } from '../page/format.ts';
+import { initials, readableTitle, timeAgo } from '../page/shared/format.ts';
 
 const now = new Date('2026-01-10T12:00:00Z');
 const ago = (date: string): string => timeAgo(new Date(date), now);

@@ -1,8 +1,8 @@
 import { onCleanup, onMount, Show } from 'solid-js';
-import { ListView } from './list-view.tsx';
-import { FailedView, OpeningView } from './opening-view.tsx';
-import type { ReviewList, Screen } from './review-list.ts';
-import { TourView } from './tour-view.tsx';
+import { ListView } from './list/list-view.tsx';
+import { FailedView, OpeningView } from './list/opening-view.tsx';
+import type { ReviewList, Screen } from './list/review-list.ts';
+import { TourView } from './tour/tour-view.tsx';
 
 function ScreenView(props: { list: ReviewList; screen: Screen }) {
   const { list, screen } = props;

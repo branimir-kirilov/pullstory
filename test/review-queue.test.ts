@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { nextWaiting, withLatest, withVerdict } from '../page/review-queue.ts';
-import type { ReviewListing } from '../src/review.ts';
-import { toWaitingList } from '../src/waiting.ts';
-import { createBoard } from '../src/waiting-board.ts';
+import { nextWaiting, withLatest, withVerdict } from '../page/list/review-queue.ts';
+import type { ReviewListing } from '../src/github/review.ts';
+import { toWaitingList } from '../src/github/waiting.ts';
+import { createBoard } from '../src/github/waiting-board.ts';
 
 const raw = (number: number, state: string | null = null) => ({
   number,

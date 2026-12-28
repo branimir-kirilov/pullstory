@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { finishedNote, unseenFiles, whatIsMissing, whyOnlyComment } from '../page/verdicts.ts';
-import { opinionOf } from '../page/part-comments.ts';
-import { reviewRequest } from '../page/review-request.ts';
+import { finishedNote, unseenFiles, whatIsMissing, whyOnlyComment } from '../page/review/verdicts.ts';
+import { opinionOf } from '../page/review/part-comments.ts';
+import { reviewRequest } from '../page/review/review-request.ts';
 import { SAMPLE, SAMPLE_CHECKED } from '../page/sample-tour.ts';
 import {
   afterPosting,
@@ -16,7 +16,7 @@ import {
   startState,
   stepsOf,
   stopWriting,
-} from '../page/tour-state.ts';
+} from '../page/tour/tour-state.ts';
 
 const { parts } = SAMPLE;
 const steps = stepsOf(parts);

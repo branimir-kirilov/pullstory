@@ -19,18 +19,32 @@ Read `TODO.md` and `docs/plan.md` before you plan or build something. `TODO.md` 
 
 ## How it works
 
-`gh` gets the pull request and its diff → `src/diff.ts` parses it → `src/classify.ts` keeps the code and leaves out tests, docs and generated files → `src/story-input.ts` writes the numbered text → `src/claude.ts` makes one call with `src/tour-prompt.ts` → `src/check-tour.ts` checks the answer → `src/tour-payload.ts` cuts out the code → `src/server.ts` serves the built page and the tour → `page/` shows it. `src/cache.ts` saves Claude's answer, so the same input is free the second time.
+`gh` gets the pull request and its diff → `src/diff/diff.ts` parses it → `src/diff/classify.ts` keeps the code and leaves out tests, docs and generated files → `src/tour/story-input.ts` writes the numbered text → `src/claude/claude.ts` makes one call with `src/tour/tour-prompt.ts` → `src/tour/check-tour.ts` checks the answer → `src/tour/tour-payload.ts` cuts out the code → `src/server/server.ts` serves the built page and the tour → `page/` shows it. `src/claude/cache.ts` saves Claude's answer, so the same input is free the second time.
 
-- `src/tour.ts`: the data that Claude writes. `src/tour-payload.ts`: the data that the page gets.
-- `page/tour-state.ts`: the rules of the tour, without the browser. `page/tour.ts` holds the state in a Solid signal and changes it. The `.tsx` files only draw.
+| Folder | What is in it |
+| --- | --- |
+| `src/github` | Everything that reads from GitHub or posts to it |
+| `src/diff` | The diff, and which of its files matter |
+| `src/tour` | From the diff to the finished tour |
+| `src/claude` | The call to Claude, and the saved answers |
+| `src/server` | The local server |
+| `src/shared` | Types and small helpers |
+| `page/list` | The list of pull requests, and the card while a tour is made |
+| `page/tour` | The first card, the chapters and the checks |
+| `page/code` | The code with its colors |
+| `page/review` | The last card and the verdicts |
+| `page/shared` | Buttons, dialogs, icons and other parts for all cards |
+
+- `src/tour/tour.ts`: the data that Claude writes. `src/tour/tour-payload.ts`: the data that the page gets.
+- `page/tour/tour-state.ts`: the rules of the tour, without the browser. `page/tour/tour.ts` holds the state in a Solid signal and changes it. The `.tsx` files only draw.
 - The page uses Solid 1.9. A component runs once, so read `props.x` where it is needed and do not take props apart if they can change.
-- `src/make-tour.ts` runs the steps above for one pull request. The server calls it when the page opens that pull request, and only once per run.
-- `page/review-list.ts`: the list of waiting pull requests, and the way between them. Each tour stays in memory, so its progress is kept.
-- `page/opening-view.tsx`: the card while a tour is made. `api/preview` gives the facts from GitHub in a second or two, `api/tour` gives the tour when Claude is ready.
+- `src/tour/make-tour.ts` runs the steps above for one pull request. The server calls it when the page opens that pull request, and only once per run.
+- `page/list/review-list.ts`: the list of waiting pull requests, and the way between them. Each tour stays in memory, so its progress is kept.
+- `page/list/opening-view.tsx`: the card while a tour is made. `api/preview` gives the facts from GitHub in a second or two, `api/tour` gives the tour when Claude is ready.
 - The page says "chapter". The code, the prompt and the saved tours say "part", so that saved tours stay valid.
 - `page/sample-tour.ts`: the made-up pull request. It goes through the same checks as a real one.
-- `src/server.ts` listens only on 127.0.0.1. Every request needs the secret of the run in its path and the right host name. The page can load only its own files. It can send one thing: a review, and only from the page itself.
-- `src/review.ts` turns the reader's comments on the parts into a GitHub review. The page sends the number of the part and the text; the server decides the file and the line. `src/github.ts` posts it with `gh`. Before an approval or a request for changes it makes sure that the pull request is still open and has no new commits.
+- `src/server/server.ts` listens only on 127.0.0.1. Every request needs the secret of the run in its path and the right host name. The page can load only its own files. It can send one thing: a review, and only from the page itself.
+- `src/github/review.ts` turns the reader's comments on the parts into a GitHub review. The page sends the number of the part and the text; the server decides the file and the line. `src/github/github.ts` posts it with `gh`. Before an approval or a request for changes it makes sure that the pull request is still open and has no new commits.
 
 ## Rules
 

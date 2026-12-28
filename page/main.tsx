@@ -1,11 +1,11 @@
 import type { JSX } from 'solid-js';
 import { render } from 'solid-js/web';
-import { loadList, loadTour } from './api.ts';
+import { loadList, loadTour } from './shared/api.ts';
 import { ReviewListApp } from './app.tsx';
-import { Card } from './card.tsx';
-import { ReviewList } from './review-list.ts';
-import { TourView } from './tour-view.tsx';
-import { Tour } from './tour.ts';
+import { Card } from './shared/card.tsx';
+import { ReviewList } from './list/review-list.ts';
+import { TourView } from './tour/tour-view.tsx';
+import { Tour } from './tour/tour.ts';
 
 async function firstView(): Promise<() => JSX.Element> {
   try {

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseDiff } from '../src/diff.ts';
-import { chooseFiles } from '../src/story-files.ts';
-import { buildStoryInput } from '../src/story-input.ts';
+import { parseDiff } from '../src/diff/diff.ts';
+import { chooseFiles } from '../src/diff/story-files.ts';
+import { buildStoryInput } from '../src/tour/story-input.ts';
 
 const added = (path: string): string => `diff --git a/${path} b/${path}
 --- a/${path}

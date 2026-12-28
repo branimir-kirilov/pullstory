@@ -2,18 +2,18 @@
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { AVATAR, fetchAvatar } from './avatar.ts';
-import { fetchEmail } from './email.ts';
-import { postReview } from './github.ts';
-import { makeTour, readSource, type TourOptions } from './make-tour.ts';
-import { openBrowser } from './open-browser.ts';
-import { openOnce } from './open-once.ts';
-import { printTour } from './print-tour.ts';
-import { reasonOf, say } from './say.ts';
-import { readPage, startServer, type TourServerOptions } from './server.ts';
-import { buildPreview } from './tour-payload.ts';
-import { fetchWaiting } from './waiting.ts';
-import { createBoard } from './waiting-board.ts';
+import { AVATAR, fetchAvatar } from './github/avatar.ts';
+import { fetchEmail } from './github/email.ts';
+import { postReview } from './github/github.ts';
+import { makeTour, readSource, type TourOptions } from './tour/make-tour.ts';
+import { openBrowser } from './shared/open-browser.ts';
+import { openOnce } from './server/open-once.ts';
+import { printTour } from './tour/print-tour.ts';
+import { reasonOf, say } from './shared/say.ts';
+import { readPage, startServer, type TourServerOptions } from './server/server.ts';
+import { buildPreview } from './tour/tour-payload.ts';
+import { fetchWaiting } from './github/waiting.ts';
+import { createBoard } from './github/waiting-board.ts';
 
 const USAGE = `Usage: pullstory [pull request number or link] [options]
 

@@ -1,15 +1,17 @@
-import type { JSX } from 'solid-js';
+import { Show, type JSX } from 'solid-js';
 import { Icon, type IconName } from './icons.tsx';
 
-export const Tip = (props: { text: string }) => (
+export const Tip = (props: { text: string; hotkey?: string }) => (
   <span class="tip" aria-hidden="true">
     {props.text}
+    <Show when={props.hotkey}>{(hotkey) => <kbd>{hotkey().toUpperCase()}</kbd>}</Show>
   </span>
 );
 
 interface IconButtonProps {
   name: IconName;
   label: string;
+  hotkey: string;
   onClick: () => void;
 }
 
@@ -18,15 +20,16 @@ export const IconButton = (props: IconButtonProps) => (
     type="button"
     class="icon"
     aria-label={props.label}
+    data-hotkey={props.hotkey}
     onClick={() => props.onClick()}
   >
     <Icon name={props.name} />
-    <Tip text={props.label} />
+    <Tip text={props.label} hotkey={props.hotkey} />
   </button>
 );
 
 export const ListButton = (props: { goToList: () => void }) => (
-  <IconButton name="inbox" label="All PRs" onClick={props.goToList} />
+  <IconButton name="inbox" label="All PRs" hotkey="i" onClick={props.goToList} />
 );
 
 interface OutsideLinkProps {
@@ -34,6 +37,7 @@ interface OutsideLinkProps {
   class: string;
   label?: string;
   title?: string;
+  hotkey?: string;
   children: JSX.Element;
 }
 
@@ -45,6 +49,7 @@ export const OutsideLink = (props: OutsideLinkProps) => (
     rel="noopener noreferrer"
     title={props.title}
     aria-label={props.label}
+    data-hotkey={props.hotkey}
   >
     {props.children}
   </a>

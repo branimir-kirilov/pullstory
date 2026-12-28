@@ -754,20 +754,20 @@ fieldset:disabled {
   grid-template-columns: repeat(3, 1fr);
 }
 
-.verdicts .button {
+.actions .button:has(> kbd) {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
 }
 
-.verdicts kbd {
+.actions kbd {
   border-color: currentColor;
   opacity: 0.7;
 }
 
 @media (hover: none), (max-width: 600px) {
-  .verdicts kbd {
+  .actions kbd {
     display: none;
   }
 }
@@ -1167,6 +1167,11 @@ nav p.button small,
   transform: translateY(-50%);
   transition: opacity 0.12s;
   pointer-events: none;
+}
+
+.tip kbd {
+  margin-left: 8px;
+  border-color: currentColor;
 }
 
 .icon .tip {

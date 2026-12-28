@@ -3,6 +3,7 @@ import { render } from 'solid-js/web';
 import { loadList, loadTour } from './shared/api.ts';
 import { ReviewListApp } from './app.tsx';
 import { Card } from './shared/card.tsx';
+import { listenForHotkeys } from './shared/hotkeys.ts';
 import { ReviewList } from './list/review-list.ts';
 import { TourView } from './tour/tour-view.tsx';
 import { Tour } from './tour/tour.ts';
@@ -28,4 +29,5 @@ async function firstView(): Promise<() => JSX.Element> {
   }
 }
 
+listenForHotkeys();
 render(await firstView(), document.body);

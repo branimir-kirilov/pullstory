@@ -46,18 +46,22 @@ export function ConfirmView(props: { tour: Tour; verdict: Verdict }) {
           type="button"
           class="button"
           disabled={isPosting()}
+          data-hotkey="n"
           onClick={() => props.tour.changeReview({ confirming: null })}
         >
+          <kbd aria-hidden="true">N</kbd>
           Cancel
         </button>
         <button
           type="button"
           class={`button ${verdict}`}
           disabled={isPosting()}
+          data-hotkey="y"
           onClick={({ detail }) => {
             if (detail < 2) void props.tour.sendReview();
           }}
         >
+          <kbd aria-hidden="true">Y</kbd>
           {isPosting() ? busy : confirm}
         </button>
       </div>

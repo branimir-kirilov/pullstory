@@ -47,7 +47,7 @@ export function Header(props: HeaderProps) {
       <ThemeButton />
       <Show when={props.goHome}>
         {(goHome) => (
-          <IconButton name="home" label="All chapters" onClick={() => goHome()()} />
+          <IconButton name="home" label="All chapters" hotkey="h" onClick={() => goHome()()} />
         )}
       </Show>
       <Show when={props.goToList}>

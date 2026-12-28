@@ -92,9 +92,9 @@ export function ListView(props: { list: ReviewList }) {
     <Card step="list" title={`${count()}Waiting for your review`}>
       <header class="top">
         <AccountCard account={props.list.account} />
-        <OutsideLink class="icon inbox" href={INBOX} label="GitHub inbox">
+        <OutsideLink class="icon inbox" href={INBOX} label="GitHub inbox" hotkey="i">
           <Icon name="inbox" />
-          <Tip text="GitHub inbox" />
+          <Tip text="GitHub inbox" hotkey="i" />
         </OutsideLink>
         <ThemeButton />
       </header>

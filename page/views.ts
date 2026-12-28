@@ -9,6 +9,8 @@ export interface TourActions {
   markRead: (part: number) => void;
   change: (part: number, change: Partial<PartState>) => void;
   writeQuestion: (part: number, question: string) => void;
+  writeMessage: (message: string) => void;
+  clearReview: () => void;
 }
 
 export interface TourView {

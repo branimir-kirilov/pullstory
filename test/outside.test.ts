@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readClaudeAnswer } from '../src/claude.ts';
-import { toGhArgument, toPullRequest } from '../src/github.ts';
+import { reviewEndpoint, toGhArgument, toPullRequest } from '../src/github.ts';
 
 test('accepts numbers and links', () => {
   assert.equal(toGhArgument('12'), '12');
@@ -10,6 +10,13 @@ test('accepts numbers and links', () => {
     toGhArgument('https://github.com/a/b/pull/12/files?w=1'),
     'https://github.com/a/b/pull/12',
   );
+});
+
+test('finds where a review goes', () => {
+  assert.deepEqual(reviewEndpoint({ url: 'https://git.example.com/a/b.c/pull/12' }), {
+    host: 'git.example.com',
+    path: 'repos/a/b.c/pulls/12/reviews',
+  });
 });
 
 test('refuses anything else', () => {

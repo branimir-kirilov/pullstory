@@ -583,6 +583,27 @@ dialog figure {
   border: 1px solid var(--line);
 }
 
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.failure {
+  color: var(--bad);
+  overflow-wrap: anywhere;
+}
+
+.message {
+  display: block;
+}
+
+a.link {
+  display: inline-block;
+  color: inherit;
+}
+
 .question {
   padding: 12px 0;
   border-top: 1px solid var(--line);

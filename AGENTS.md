@@ -22,7 +22,8 @@ Read `docs/plan.md` before you plan or build something. It holds what is done, w
 - `src/tour.ts`: the data that Claude writes. `src/tour-payload.ts`: the data that the page gets.
 - `page/tour-state.ts`: the rules of the tour, without the browser. `page/tour.ts` runs it. The `*-view.ts` files only draw.
 - `page/sample-tour.ts`: the made-up pull request. It goes through the same checks as a real one.
-- `src/server.ts` listens only on 127.0.0.1. Every request needs the secret of the run in its path and the right host name. The page can load only its own files.
+- `src/server.ts` listens only on 127.0.0.1. Every request needs the secret of the run in its path and the right host name. The page can load only its own files. It can send one thing: a review, and only from the page itself.
+- `src/review.ts` turns the reader's questions into a GitHub review. The page sends the number of the part and the text; the server decides the file and the line. `src/github.ts` posts it with `gh`.
 
 ## Rules
 

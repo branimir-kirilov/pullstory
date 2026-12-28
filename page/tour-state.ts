@@ -16,6 +16,7 @@ export interface PartState {
 
 export interface TourState {
   at: number;
+  message: string;
   parts: PartState[];
 }
 
@@ -29,6 +30,7 @@ export const NEW_PART: PartState = {
 
 export const startState = (parts: readonly PartOnPage[]): TourState => ({
   at: 0,
+  message: '',
   parts: parts.map(() => NEW_PART),
 });
 
@@ -91,3 +93,13 @@ export function nextOpenStep(
       (step.kind === 'check' && !isDone(parts[step.part], state.parts[step.part])),
   );
 }
+
+export const withoutReview = (state: TourState): TourState => ({
+  ...state,
+  message: '',
+  parts: state.parts.map((part) =>
+    hasQuestion(part)
+      ? { ...part, question: '', isAsking: false, isRead: true }
+      : part,
+  ),
+});

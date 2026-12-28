@@ -109,6 +109,7 @@ export const SAMPLE = buildPayload(
     deletions: 212,
     changedFiles: 23,
   },
+  'reader-example',
   SAMPLE_CHECKED,
   files,
 );

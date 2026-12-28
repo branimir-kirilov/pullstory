@@ -1,4 +1,5 @@
 import { isObject, parseJson } from './json.ts';
+import type { GitHubReview, PostedReview } from './review.ts';
 import { run } from './run.ts';
 import type { PullRequest } from './types.ts';
 
@@ -57,4 +58,41 @@ export async function fetchPullRequest(argument: string): Promise<PullRequest> {
 
 export function fetchDiff(argument: string): Promise<string> {
   return run('gh', ['pr', 'diff', argument, '--color', 'never']);
+}
+
+export async function fetchLogin({ url }: Pick<PullRequest, 'url'>): Promise<string> {
+  const { host } = new URL(url);
+  const answer = await run('gh', ['api', '--hostname', host, 'user']);
+  const user = parseJson(answer, 'gh');
+  if (!isObject(user) || typeof user.login !== 'string') {
+    throw new Error('GitHub did not say which account you use.');
+  }
+  return user.login;
+}
+
+export function reviewEndpoint({ url }: Pick<PullRequest, 'url'>): {
+  host: string;
+  path: string;
+} {
+  const link = LINK.exec(url);
+  if (!link) throw new Error(`"${url}" is not a pull request link.`);
+  const [, host = '', owner, repo, id] = link;
+  return { host, path: `repos/${owner}/${repo}/pulls/${id}/reviews` };
+}
+
+export async function postReview(
+  pullRequest: Pick<PullRequest, 'url'>,
+  review: GitHubReview,
+): Promise<PostedReview> {
+  const { host, path } = reviewEndpoint(pullRequest);
+  const answer = await run(
+    'gh',
+    ['api', '--hostname', host, '--method', 'POST', path, '--input', '-'],
+    { input: JSON.stringify(review) },
+  );
+  const posted = parseJson(answer, 'gh');
+  if (!isObject(posted) || typeof posted.html_url !== 'string') {
+    throw new Error('GitHub did not confirm the review. Look at the pull request.');
+  }
+  return { url: posted.html_url };
 }

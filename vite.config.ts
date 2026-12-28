@@ -13,6 +13,10 @@ async function readTour(server: ViteDevServer): Promise<string> {
 const tourForDevelopment = (): Plugin => ({
   name: 'tour-for-development',
   configureServer(server) {
+    server.middlewares.use('/api/review', (_request, response) => {
+      response.statusCode = 501;
+      response.end('The development page does not post to GitHub.');
+    });
     server.middlewares.use('/api/tour', (_request, response, next) => {
       readTour(server)
         .then((tour) => {

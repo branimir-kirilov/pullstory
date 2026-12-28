@@ -6,7 +6,7 @@ import { createDialog, type Dialog } from './dialog.ts';
 import { element } from './dom.ts';
 import { readableTitle } from './format.ts';
 import { createFrame, type Frame } from './frame.ts';
-import { reviewView } from './review-view.ts';
+import { postedView, reviewView } from './review-view.ts';
 import { stepView } from './step-view.ts';
 import {
   canGoOn,
@@ -14,6 +14,7 @@ import {
   nextOpenStep,
   startState,
   stepsOf,
+  withoutReview,
   type Step,
   type TourState,
 } from './tour-state.ts';
@@ -80,6 +81,13 @@ class Tour {
         this.state = changePart(this.state, part, { question });
         this.frame.showNavigation(this.step, this.state);
       },
+      writeMessage: (message) => {
+        this.state = { ...this.state, message };
+      },
+      clearReview: () => {
+        this.state = withoutReview(this.state);
+        this.draw();
+      },
     };
   }
 
@@ -93,8 +101,18 @@ class Tour {
     const readState = (): TourState => this.state;
     this.dialog.open(
       'Check your review',
-      ...reviewView({ payload, actions, readState }),
+      ...reviewView({
+        payload,
+        actions,
+        readState,
+        showPosted: (url) => this.showPosted(url),
+      }),
     );
+  }
+
+  private showPosted(url: string): void {
+    this.actions.clearReview();
+    this.dialog.open('Posted', ...postedView(url));
   }
 
   private draw(): void {

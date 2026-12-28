@@ -6,7 +6,13 @@ import { cachePath, readCache, writeCache } from './cache.ts';
 import { checkTour, type CheckedTour } from './check-tour.ts';
 import { askClaude } from './claude.ts';
 import { countAdded, parseDiff } from './diff.ts';
-import { fetchDiff, fetchPullRequest, toGhArgument } from './github.ts';
+import {
+  fetchDiff,
+  fetchLogin,
+  fetchPullRequest,
+  postReview,
+  toGhArgument,
+} from './github.ts';
 import { openBrowser } from './open-browser.ts';
 import { printTour } from './print-tour.ts';
 import { readPage, startServer, type Page } from './server.ts';
@@ -104,7 +110,11 @@ async function showTour(
   payload: TourPayload,
   opensBrowser: boolean,
 ): Promise<void> {
-  const { url } = await startServer(page, payload);
+  const { url } = await startServer({
+    page,
+    payload,
+    post: (review) => postReview(payload.pullRequest, review),
+  });
   process.stdout.write(`${url}\n`);
   say('Press Ctrl+C to stop.');
   if (!opensBrowser) return;
@@ -125,8 +135,9 @@ async function main(): Promise<void> {
   if (values['dry-run']) return;
 
   const { pullRequest, code } = source;
+  const reviewer = await fetchLogin(pullRequest);
   const checked = await loadTour(source, values);
-  const payload = buildPayload(pullRequest, checked, code);
+  const payload = buildPayload(pullRequest, reviewer, checked, code);
   if (values.save) {
     await writeFile(values.save, JSON.stringify(payload), { mode: 0o600 });
   }

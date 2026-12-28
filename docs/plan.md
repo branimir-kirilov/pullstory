@@ -7,7 +7,8 @@ Last updated: 2026-12-28
 - Reads a pull request by number or link, with the title, description, author, dates and diff.
 - Writes a tour with one Claude Code call and saves the answer.
 - Checks the answer: files and lines must exist, a part must show changed code, and a check must have a usable answer. Broken pieces are dropped and reported. Files that no part covers are listed.
-- The page: map of the parts, a card per part, checks, questions, a finish card and a review step that only copies.
+- The page: map of the parts, a card per part, checks, questions, a finish card and a review step.
+- Posting: one review with a message and a comment on the code line of each question. The review step shows what is posted, where, and from which account. Tried on a real test pull request, with a message and a question. Not tried: a question without a message.
 - One command writes the tour and opens the page on a small local server. Only on this computer, with a secret per run.
 - Light and dark theme that follows the system, code colors, the description as Markdown, a link to GitHub, confetti.
 
@@ -15,10 +16,9 @@ Last updated: 2026-12-28
 
 1. Prompt: let "before" use the problem from the description. For a small fix it told what the code did, not what people noticed, because every claim must come from the code.
 2. Prompt: easier code on the card. Some cards still show code that is hard to match with the text.
-3. Posting the questions to the pull request, after the review step.
-4. Approving from the page, with a message.
-5. The review list, see below.
-6. Publishing to npm, with a demo of a public pull request. The name `pullstory` was free on 2026-12-26.
+3. Approving from the page, with a message.
+4. The review list, see below.
+5. Publishing to npm, with a demo of a public pull request. The name `pullstory` was free on 2026-12-26.
 
 Not tested yet: the "Copy review" button. The chosen theme is forgotten between runs, because the browser keeps it per port and each run gets another port. Not handled yet: a pull request that only deletes whole files, because a card needs a line number in the new file.
 

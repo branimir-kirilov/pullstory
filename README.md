@@ -2,7 +2,7 @@
 
 Turn a pull request into a guided tour that you tap through.
 
-Work in progress. It writes the tour and opens it in your browser. It can't post to GitHub yet.
+Work in progress. It writes the tour, opens it in your browser, and posts your questions to the pull request.
 
 ## Needs
 
@@ -29,7 +29,9 @@ A plain number uses the repository of the current folder.
 | `--save <file>` | Saves the tour for the development page and stops |
 | `--no-open` | Prints the address and doesn't open the browser |
 
-The description and the changed code go to Claude through your own Claude Code. Nothing is posted to GitHub.
+The description and the changed code go to Claude through your own Claude Code.
+
+At the end you see your questions and your message. They go to GitHub only when you press "Post to GitHub", as one review from your own `gh` account. It is a comment and never approves.
 
 The page runs only on your computer, at an address with a new secret for each run. Press Ctrl+C to stop it.
 

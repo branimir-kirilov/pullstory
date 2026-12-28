@@ -32,6 +32,7 @@ export interface UncoveredFile {
 
 export interface TourPayload {
   pullRequest: PullRequest;
+  reviewer: string;
   codeLines: number;
   codeFiles: number;
   title: string;
@@ -72,11 +73,13 @@ function partOnPage(part: TourPart, files: readonly FileDiff[]): PartOnPage {
 
 export function buildPayload(
   pullRequest: PullRequest,
+  reviewer: string,
   { tour, uncovered }: CheckedTour,
   files: readonly FileDiff[],
 ): TourPayload {
   return {
     pullRequest,
+    reviewer,
     codeLines: sumAdded(files),
     codeFiles: files.length,
     title: tour.title,

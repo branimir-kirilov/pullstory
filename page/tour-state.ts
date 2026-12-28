@@ -73,6 +73,11 @@ export const changePart = (
   ),
 });
 
+export const stopWriting = (state: TourState): TourState => ({
+  ...state,
+  parts: state.parts.map((part) => ({ ...part, isWriting: false })),
+});
+
 export const hasComment = (state: PartState | undefined): boolean =>
   Boolean(state?.comment.trim());
 
@@ -100,6 +105,11 @@ export function canGoOn(step: Step | undefined, { parts }: TourState): boolean {
   if (step.kind === 'map') return true;
   const state = parts[step.part];
   return step.kind === 'part' ? isSeen(state) : state?.pick !== null;
+}
+
+export function canComment(step: Step, { parts }: TourState): boolean {
+  if (step.kind === 'part') return true;
+  return step.kind === 'check' && parts[step.part]?.pick !== null;
 }
 
 export function nextOpenStep(

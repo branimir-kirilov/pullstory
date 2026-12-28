@@ -18,9 +18,10 @@ Last updated: 2026-12-28. The reasons, ideas and lessons are in `docs/plan.md`.
 
 **The page**
 - [x] Map of the chapters, with sizes and progress
+- [x] Progress bars at the top that open their chapter
 - [x] A card per chapter: before, now, the key code, all the code
 - [x] Checks: quiz, find the line
-- [x] Three seconds to read before the buttons work, and Space or Enter to go on
+- [x] Three seconds to read before the buttons work, and Space or Enter to go on, C to comment, and a legend of the keys
 - [x] Light and dark theme, code colors, description, link to GitHub, confetti
 - [x] A banner when the pull request is already merged or closed
 - [x] One command writes the tour and opens it on a local server
@@ -42,6 +43,9 @@ Last updated: 2026-12-28. The reasons, ideas and lessons are in `docs/plan.md`.
 
 ## Next
 
+- [ ] Folders for `src` and `page`: both have too many files next to each other. Group them by topic, and move files only, without other changes
+  - [ ] `src`: GitHub, the tour (diff, files, prompt, check), Claude and the cache, the server, the command line
+  - [ ] `page`: the list, the tour, the review, shared controls, plain logic
 - [ ] Read a few new tours: is the Simplified Technical English good, and are the facts still right?
 - [ ] Approve or request changes on a real pull request, from another account than the author's
 - [ ] Risk score for each pull request, shown on the first page

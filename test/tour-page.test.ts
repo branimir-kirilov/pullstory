@@ -7,6 +7,7 @@ import { SAMPLE, SAMPLE_CHECKED } from '../page/sample-tour.ts';
 import {
   afterPosting,
   afterReadingStep,
+  canComment,
   canGoOn,
   changePart,
   changeReview,
@@ -14,6 +15,7 @@ import {
   nextOpenStep,
   startState,
   stepsOf,
+  stopWriting,
 } from '../page/tour-state.ts';
 
 const { parts } = SAMPLE;
@@ -42,6 +44,21 @@ test('goes on only after the reader has responded', () => {
   assert.equal(canGoOn(part, changePart(start, 0, { comment: '  ' })), false);
   assert.equal(canGoOn(check, start), false);
   assert.equal(canGoOn(check, changePart(start, 1, { pick: 0 })), true);
+});
+
+test('takes a comment on a chapter, and on a check after the answer', () => {
+  const answered = changePart(start, 1, { pick: 0 });
+  assert.deepEqual(
+    steps.map((step) => canComment(step, start)),
+    [false, true, true, false, true, false, false],
+  );
+  assert.equal(steps[3] && canComment(steps[3], answered), true);
+});
+
+test('closes the comment box on the way to another card, and keeps the text', () => {
+  const writing = changePart(start, 0, { isWriting: true, comment: 'Why?' });
+  const [first] = stopWriting(writing).parts;
+  assert.deepEqual([first?.isWriting, first?.comment], [false, 'Why?']);
 });
 
 test('gives time to read each step once', () => {

@@ -102,19 +102,27 @@ button {
   padding: 14px 20px 0;
 }
 
-.bars i {
+.bars i,
+.bars button {
+  --bar: var(--faint);
   flex: 1;
-  height: 4px;
-  border-radius: 4px;
-  background: var(--faint);
+  height: 24px;
+  margin: -10px 0;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(var(--bar) 0 0) center / 100% 4px no-repeat;
+}
+
+.bars button:hover {
+  background-size: 100% 8px;
 }
 
 .bars .done {
-  background: var(--good);
+  --bar: var(--good);
 }
 
 .bars .current {
-  background: var(--ink);
+  --bar: var(--ink);
 }
 
 .top {
@@ -489,15 +497,9 @@ button.row.added:not(:disabled):hover {
   font-weight: 600;
 }
 
-.button.primary,
-.button[aria-pressed='true'] {
+.button.primary {
   background: var(--ink);
   color: var(--on-ink);
-}
-
-.actions:has([aria-pressed='true']) .primary {
-  background: none;
-  color: inherit;
 }
 
 .button:disabled:not([data-result]) {
@@ -511,6 +513,10 @@ button.row.added:not(:disabled):hover {
   justify-content: space-between;
   gap: 12px;
   text-align: left;
+}
+
+.option span {
+  flex: 1;
 }
 
 .option[data-result]::after {
@@ -549,6 +555,30 @@ textarea {
   font-size: 16px;
 }
 
+.comment-editor {
+  margin-top: 8px;
+}
+
+.comment-editor .button {
+  line-height: 1.25;
+}
+
+.note {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--paper);
+  font-size: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.note strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--dim);
+  font-size: 13px;
+}
+
 nav {
   display: flex;
   justify-content: space-between;
@@ -569,6 +599,36 @@ nav .primary {
   margin: 0 8px 8px;
   background: var(--ink);
   font-size: 18px;
+}
+
+.keys {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 13px;
+}
+
+.keys span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+kbd {
+  min-width: 22px;
+  padding: 2px 6px;
+  border: 1px solid var(--faint);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  font: inherit;
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (hover: none), (max-width: 600px) {
+  .keys {
+    display: none;
+  }
 }
 
 nav button:disabled {
@@ -616,6 +676,19 @@ dialog > header {
 dialog > header h2 {
   font-size: 17px;
   letter-spacing: 0;
+}
+
+dialog.ask {
+  width: min(92vw, 420px);
+  padding: 22px;
+}
+
+.ask h2 {
+  font-size: 20px;
+}
+
+.ask .actions {
+  margin-top: 20px;
 }
 
 dialog .body {
@@ -796,7 +869,9 @@ nav p.button {
   line-height: 1.2;
 }
 
-nav p.button small {
+nav p.button small,
+.comment-editor small {
+  display: block;
   font-size: 13px;
   font-weight: 400;
 }

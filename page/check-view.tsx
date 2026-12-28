@@ -2,7 +2,7 @@ import { For, Show } from 'solid-js';
 import type { CheckOnPage, FindLineOnPage } from '../src/tour-payload.ts';
 import type { QuizCheck } from '../src/tour.ts';
 import { CodeView } from './code-view.tsx';
-import { CommentActions } from './comment-actions.tsx';
+import { AddComment, CommentActions } from './comment-actions.tsx';
 import { ReadingButton, resultOf } from './reading-button.tsx';
 import type { Tour } from './tour.ts';
 
@@ -24,7 +24,8 @@ const Options = (props: ChoicesProps<QuizCheck>) => (
           result={resultOf(index(), props.check.answer, props.pick)}
           onClick={() => props.choose(index())}
         >
-          {option}
+          <kbd>{index() + 1}</kbd>
+          <span>{option}</span>
         </ReadingButton>
       )}
     </For>
@@ -77,7 +78,11 @@ export function CheckView(props: CheckViewProps) {
           <strong>{pick() === check.answer ? 'Right. ' : 'Not quite. '}</strong>
           {check.why}
         </p>
-        <CommentActions tour={props.tour} part={props.index} />
+        <CommentActions tour={props.tour} part={props.index}>
+          <div class="actions single">
+            <AddComment tour={props.tour} part={props.index} />
+          </div>
+        </CommentActions>
       </Show>
     </>
   );

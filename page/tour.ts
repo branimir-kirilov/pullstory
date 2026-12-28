@@ -14,6 +14,7 @@ import {
   nextOpenStep,
   startState,
   stepsOf,
+  stopWriting,
   type PartState,
   type ReviewState,
   type Step,
@@ -141,7 +142,7 @@ export class Tour {
 
   private goTo(at: number): void {
     if (!this.steps[at]) return;
-    this.saveState({ ...this.state, at });
+    this.saveState({ ...stopWriting(this.state), at });
     this.startReading();
   }
 

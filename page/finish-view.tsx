@@ -4,7 +4,7 @@ import { OutsideLink } from './controls.tsx';
 import { countOf } from './format.ts';
 import { commentedParts, opinionOf } from './part-comments.ts';
 import { ReviewView } from './review-view.tsx';
-import { isDone, type ReviewState } from './tour-state.ts';
+import { hasComment, isDone, type ReviewState } from './tour-state.ts';
 import type { ListLinks, Tour } from './tour.ts';
 import { VERDICTS } from './verdicts.ts';
 
@@ -90,7 +90,10 @@ const Opinion = (props: { tour: Tour }) => (
 export function FinishView(props: { tour: Tour }) {
   const commentedAtFirst = commentedParts(props.tour.state);
   const commented = (): number[] =>
-    commentedAtFirst.filter((index) => props.tour.state.parts[index]?.isWriting);
+    commentedAtFirst.filter((index) => {
+      const part = props.tour.state.parts[index];
+      return hasComment(part) || part?.isWriting;
+    });
   const open = (): number =>
     props.tour.payload.parts.filter(
       (part, index) => !isDone(part, props.tour.state.parts[index]),

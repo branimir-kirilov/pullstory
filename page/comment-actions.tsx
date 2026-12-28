@@ -1,48 +1,124 @@
-import { children, type JSX } from 'solid-js';
+import { createSignal, Match, onMount, Show, Switch, type JSX } from 'solid-js';
+import { DiscardDialog } from './discard-dialog.tsx';
+import { hasComment, type PartState } from './tour-state.ts';
 import type { Tour } from './tour.ts';
 
-interface CommentActionsProps {
+interface CommentProps {
   tour: Tour;
   part: number;
-  children?: JSX.Element;
 }
 
-export function CommentActions(props: CommentActionsProps) {
-  let box!: HTMLTextAreaElement;
-  const others = children(() => props.children);
-  const isWriting = (): boolean =>
-    props.tour.state.parts[props.part]?.isWriting ?? false;
+const partOf = ({ tour, part }: CommentProps): PartState | undefined =>
+  tour.state.parts[part];
 
-  const toggle = (): void => {
-    if (isWriting()) {
-      return props.tour.changePart(props.part, { isWriting: false, comment: '' });
-    }
-    props.tour.changePart(props.part, { isWriting: true });
+const remove = ({ tour, part }: CommentProps): void =>
+  tour.changePart(part, { isWriting: false, comment: '' });
+
+const edit = ({ tour, part }: CommentProps): void =>
+  tour.changePart(part, { isWriting: true });
+
+function CommentEditor(props: CommentProps) {
+  let box!: HTMLTextAreaElement;
+  const textBefore = partOf(props)?.comment ?? '';
+  const [isAsking, setIsAsking] = createSignal(false);
+  const canSave = (): boolean => hasComment(partOf(props));
+
+  const save = (): void => {
+    if (canSave()) props.tour.goOn();
+  };
+  const discard = (): void =>
+    props.tour.changePart(props.part, { isWriting: false, comment: textBefore });
+
+  const cancel = (): void => {
+    const text = partOf(props)?.comment ?? '';
+    if (text.trim() === textBefore.trim()) return discard();
+    setIsAsking(true);
+  };
+  const keepWriting = (): void => {
+    setIsAsking(false);
     box.focus();
   };
+  const useKey = (event: KeyboardEvent): void => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      return cancel();
+    }
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    if (!event.repeat) save();
+  };
+  onMount(() => {
+    box.focus();
+    box.setSelectionRange(box.value.length, box.value.length);
+    box.parentElement?.scrollIntoView({ block: 'nearest' });
+  });
   return (
-    <>
-      <div class={`actions${others() ? '' : ' single'}`}>
-        {others()}
-        <button
-          type="button"
-          class="button"
-          aria-pressed={isWriting()}
-          onClick={toggle}
-        >
-          Add a comment
-        </button>
-      </div>
+    <div class="comment-editor">
       <textarea
         ref={box}
-        hidden={!isWriting()}
-        value={props.tour.state.parts[props.part]?.comment ?? ''}
+        value={partOf(props)?.comment ?? ''}
         placeholder="What do you want to say about this chapter?"
         aria-label="Your comment"
+        onKeyDown={useKey}
         onInput={(event) =>
           props.tour.changePart(props.part, { comment: event.currentTarget.value })
         }
       />
-    </>
+      <div class="actions">
+        <button type="button" class="button" onClick={cancel}>
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="button primary"
+          disabled={!canSave()}
+          onClick={save}
+        >
+          Save and go on
+          <small>Sent with your review at the end</small>
+        </button>
+      </div>
+      <Show when={isAsking()}>
+        <DiscardDialog
+          question={textBefore ? 'Discard your changes?' : 'Discard your comment?'}
+          keep={keepWriting}
+          discard={discard}
+        />
+      </Show>
+    </div>
   );
 }
+
+const SavedComment = (props: CommentProps) => (
+  <>
+    <p class="note">
+      <strong>Your comment</strong>
+      {partOf(props)?.comment.trim()}
+    </p>
+    <div class="actions">
+      <button type="button" class="button" onClick={() => remove(props)}>
+        Remove
+      </button>
+      <button type="button" class="button" onClick={() => edit(props)}>
+        Edit
+      </button>
+    </div>
+  </>
+);
+
+export const CommentActions = (props: CommentProps & { children: JSX.Element }) => (
+  <Switch fallback={props.children}>
+    <Match when={partOf(props)?.isWriting}>
+      <CommentEditor tour={props.tour} part={props.part} />
+    </Match>
+    <Match when={hasComment(partOf(props))}>
+      <SavedComment tour={props.tour} part={props.part} />
+    </Match>
+  </Switch>
+);
+
+export const AddComment = (props: CommentProps) => (
+  <button type="button" class="button" onClick={() => edit(props)}>
+    Add a comment
+  </button>
+);

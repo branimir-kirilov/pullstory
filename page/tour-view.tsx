@@ -8,6 +8,7 @@ import { DescriptionDialog } from './description.tsx';
 import { Dialog } from './dialog.tsx';
 import { FinishView } from './finish-view.tsx';
 import { Header } from './header-view.tsx';
+import { KeyLegend } from './key-legend.tsx';
 import { MapView } from './map-view.tsx';
 import { PartView } from './part-view.tsx';
 import { useTourKeys } from './tour-keys.ts';
@@ -24,10 +25,15 @@ function startLabel({ payload, state }: Tour): string {
 }
 
 const Bars = (props: { tour: Tour }) => (
-  <div class="bars" aria-hidden="true">
+  <div class="bars">
     <For each={props.tour.payload.parts}>
       {(part, index) => (
-        <i
+        <button
+          type="button"
+          title={part.title}
+          aria-label={`Chapter ${index() + 1}: ${part.title}`}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => props.tour.openPart(index())}
           classList={{
             done: isDone(part, props.tour.state.parts[index()]),
             current: 'part' in props.tour.step && props.tour.step.part === index(),
@@ -45,6 +51,7 @@ function Navigation(props: { tour: Tour }) {
       <button type="button" hidden={isHome()} onClick={() => props.tour.goBack()}>
         Back
       </button>
+      <KeyLegend tour={props.tour} />
       <button
         type="button"
         class={isHome() ? 'button primary' : ''}
@@ -125,7 +132,7 @@ export function TourView(props: { tour: Tour }) {
     return 'part' in current ? `Chapter ${current.part + 1} of ${parts.length}` : '';
   };
 
-  useTourKeys(tour, () => opened() !== 'nothing');
+  useTourKeys(tour);
   createEffect(
     on(
       posted,

@@ -10,7 +10,11 @@ const CHOICES: readonly Verdict[] = ['approve', 'request-changes', 'comment'];
 function PartComment(props: { tour: Tour; index: number }) {
   const part = props.tour.payload.parts[props.index];
   const write = (comment: string): void =>
-    props.tour.changePart(props.index, { comment, isRead: true });
+    props.tour.changePart(props.index, {
+      comment,
+      isRead: true,
+      isWriting: !comment.trim(),
+    });
   return (
     <section class="part-comment">
       <strong>{`Comment: ${part?.title ?? ''}`}</strong>

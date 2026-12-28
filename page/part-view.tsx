@@ -1,7 +1,7 @@
 import { Show } from 'solid-js';
 import type { PartOnPage } from '../src/tour-payload.ts';
 import { CodeView } from './code-view.tsx';
-import { CommentActions } from './comment-actions.tsx';
+import { AddComment, CommentActions } from './comment-actions.tsx';
 import { ReadingButton } from './reading-button.tsx';
 import type { Tour } from './tour.ts';
 
@@ -28,14 +28,17 @@ export const PartView = (props: PartViewProps) => (
       {`See all the ${props.tour.payload.scope === 'docs' ? 'text' : 'code'} for this chapter`}
     </button>
     <CommentActions tour={props.tour} part={props.index}>
-      <ReadingButton
-        tour={props.tour}
-        class="button primary"
-        title="Space or Enter"
-        onClick={() => props.tour.markGood(props.index)}
-      >
-        Looks good
-      </ReadingButton>
+      <div class="actions">
+        <ReadingButton
+          tour={props.tour}
+          class="button primary"
+          title="Space or Enter"
+          onClick={() => props.tour.markGood(props.index)}
+        >
+          Looks good
+        </ReadingButton>
+        <AddComment tour={props.tour} part={props.index} />
+      </div>
     </CommentActions>
   </>
 );

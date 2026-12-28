@@ -1,27 +1,46 @@
 # pullstory
 
-Turn a pull request into a guided tour that you tap through.
+Turn a GitHub pull request into a guided tour, then review it from your browser.
 
-Work in progress. It writes the tour, opens it in your browser, and sends your review to the pull request.
-
-## Needs
-
-- Node 22.18 or newer
-- [GitHub CLI](https://cli.github.com), logged in
-- [Claude Code](https://claude.com/claude-code), logged in
-
-## Use
+Big pull requests are hard to read file by file. pullstory splits one into short chapters. Each chapter tells what changed for the people who use the product, and shows the code that matters. Small questions check that you understood it. At the end you approve, request changes or comment.
 
 ```sh
-npm install
-npm run pullstory
-npm run pullstory -- 123
-npm run pullstory -- https://github.com/owner/repo/pull/123
+npx pullstory
 ```
 
-Without a pull request, it lists the open ones that wait for your review. Open one to get its tour, review it, and go on to the next. Claude reads a pull request only when you open it.
+This lists the pull requests that wait for your review. To open one directly:
+
+```sh
+npx pullstory 123
+npx pullstory https://github.com/owner/repo/pull/123
+```
 
 A plain number uses the repository of the current folder.
+
+## You need
+
+- Node 22.18 or newer
+- [GitHub CLI](https://cli.github.com), logged in with `gh auth login`
+- [Claude Code](https://claude.com/claude-code), logged in
+
+## What it does with your data
+
+- pullstory has no server and no account. The page runs on your computer, at an address with a new secret for each run.
+- The description and the changed code go to Claude, through your own Claude Code. This counts toward your Claude usage. A tour is saved on your computer, so the same pull request is free the second time.
+- Nothing goes to GitHub before you choose a verdict on the last card and confirm it. The review comes from your own `gh` account.
+- If the pull request got new commits, you can't approve it or request changes from the old tour. Run pullstory again.
+
+## Keys
+
+| Key | What it does |
+| --- | --- |
+| ← → | Move between the cards |
+| Space, Enter | Looks good, or go on |
+| C | Write a comment |
+| 1, 2, 3 | Answer a question |
+| Esc | Leave the comment |
+
+## Options
 
 | Option | What it does |
 | --- | --- |
@@ -29,16 +48,12 @@ A plain number uses the repository of the current folder.
 | `--fresh` | Writes the tour again, also when it is saved |
 | `--dry-run` | Shows how much would be sent, and sends nothing |
 | `--print` | Prints the tour as text and stops |
-| `--save <file>` | Saves the tour for the development page and stops |
+| `--save <file>` | Saves the tour data to a file and stops |
 | `--no-open` | Prints the address and doesn't open the browser |
 
-The description and the changed code go to Claude through your own Claude Code.
+`--dry-run`, `--print` and `--save` need a pull request.
 
-At the end you see your comments and your message. The last card has three buttons: Approve, Request changes and Comment. Each one asks you to confirm before anything goes to GitHub, from your own `gh` account.
-
-You can't approve or request changes when the pull request got new commits after the tour was made. Run pullstory again to see them.
-
-The page runs only on your computer, at an address with a new secret for each run. Press Ctrl+C to stop it.
+## Your email in the list
 
 The list shows your GitHub account. To show your email too, let the GitHub CLI read it:
 
@@ -46,16 +61,6 @@ The list shows your GitHub account. To show your email too, let the GitHub CLI r
 gh auth refresh --hostname github.com --scopes user:email
 ```
 
-## Work on the page
+## License
 
-```sh
-npm run dev
-```
-
-This shows a made-up pull request. To see a real one:
-
-```sh
-npm run watch -- https://github.com/owner/repo/pull/123
-```
-
-Both reload when you change the page, and neither can post to GitHub.
+MIT. The page contains other open source packages. Their licenses are in `dist/page/third-party-licenses.md`.

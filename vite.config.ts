@@ -36,6 +36,11 @@ export default defineConfig({
   root: fileURLToPath(new URL('./page', import.meta.url)),
   base: './',
   server: { host: '127.0.0.1' },
-  build: { outDir: '../dist/page', emptyOutDir: true, chunkSizeWarningLimit: 1000 },
+  build: {
+    outDir: '../dist/page',
+    emptyOutDir: true,
+    chunkSizeWarningLimit: 1000,
+    license: { fileName: 'third-party-licenses.md' },
+  },
   plugins: [solid(), tourForDevelopment()],
 });

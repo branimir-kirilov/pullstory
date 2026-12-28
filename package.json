@@ -1,8 +1,17 @@
 {
   "name": "pullstory",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
-  "description": "Turn a pull request into a guided tour",
+  "description": "Turn a GitHub pull request into a guided tour, then review it from your browser",
+  "keywords": [
+    "github",
+    "pull-request",
+    "code-review",
+    "cli",
+    "claude"
+  ],
+  "author": "Branimir Kirilov",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "pullstory": "dist/cli.js"
@@ -14,12 +23,15 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && vite build",
+    "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
+    "build": "npm run clean && tsc -p tsconfig.build.json && vite build",
     "check": "tsc --noEmit && tsc -p page",
     "test": "node --test 'test/*.test.ts'",
     "pullstory": "vite build --logLevel warn && node src/cli.ts",
     "dev": "vite --open",
-    "watch": "node scripts/watch.ts"
+    "watch": "node scripts/watch.ts",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run check && npm test"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

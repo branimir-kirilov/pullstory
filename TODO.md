@@ -64,7 +64,9 @@ Last updated: 2026-12-28. The reasons, ideas and lessons are in `docs/plan.md`.
   - [ ] A demo with a public pull request
   - [ ] Size audit of the package: what is in it and what is big, both as a download and on disk. The code colors for each language are the likely part
   - [ ] If it is too big, compare ways to shrink it: fewer languages, one theme for each mode, a lighter highlighter
-  - [ ] License, README for users, check that the name is still free
+  - [x] License, README for users, licenses of the packages in the page
+  - [x] Empty `dist` before each build
+  - [ ] When the owner says so: remove `"private": true`, check the name again, look at the content of the package, publish
 
 ## Small things
 

@@ -94,7 +94,7 @@ test('says what to do when the page is not built', async () => {
 
 test('posts a review that the page sends', async () => {
   posted = [];
-  const review = { message: ' Nice ', questions: [{ part: 1, text: 'Why once?' }] };
+  const review = { verdict: 'comment', message: ' Nice ', questions: [{ part: 1, text: 'Why once?' }] };
   const response = await send(review);
   assert.equal(response.status, 200);
   assert.match(JSON.stringify(await response.json()), /pull\/42#review/);
@@ -117,15 +117,18 @@ test('posts a review that the page sends', async () => {
 
 test('posts nothing for another site or an unreadable review', async () => {
   posted = [];
-  const good = { message: 'Hi', questions: [] };
+  const good = { verdict: 'comment', message: 'Hi', questions: [] };
   const otherSite = await send(good, { origin: 'https://evil.example' });
   const asForm = await send(good, { 'content-type': 'text/plain' });
   assert.deepEqual([otherSite.status, asForm.status], [403, 403]);
   for (const bad of [
     null,
-    { message: '', questions: [] },
-    { message: '', questions: [{ part: 9, text: 'x' }] },
-    { message: '', questions: [{ part: 0, text: ' ' }] },
+    { ...good, message: '' },
+    { ...good, questions: [{ part: 9, text: 'x' }] },
+    { ...good, questions: [{ part: 0, text: ' ' }] },
+    { ...good, verdict: 'merge' },
+    { ...good, verdict: undefined },
+    { ...good, verdict: 'request-changes', message: ' ' },
   ]) {
     assert.equal((await send(bad)).status, 422);
   }
@@ -149,7 +152,7 @@ test('tells why GitHub refused, and can post again after it', async () => {
         origin: new URL(other.url).origin,
         'content-type': 'application/json',
       },
-      body: JSON.stringify({ message: 'Hi', questions: [] }),
+      body: JSON.stringify({ verdict: 'comment', message: 'Hi', questions: [] }),
     });
   const refused = await sendToOther();
   assert.equal(refused.status, 422);
@@ -157,4 +160,17 @@ test('tells why GitHub refused, and can post again after it', async () => {
   isBroken = false;
   assert.equal((await sendToOther()).status, 200);
   await other.close();
+});
+
+test('approves without a message, and requests changes with one', async () => {
+  posted = [];
+  await send({ verdict: 'approve', message: '', questions: [] });
+  await send({ verdict: 'request-changes', message: 'Add a test', questions: [] });
+  assert.deepEqual(
+    posted.map(({ event, body }) => [event, body]),
+    [
+      ['APPROVE', ''],
+      ['REQUEST_CHANGES', 'Add a test'],
+    ],
+  );
 });

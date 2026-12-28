@@ -80,10 +80,25 @@ export function reviewEndpoint({ url }: Pick<PullRequest, 'url'>): {
   return { host, path: `repos/${owner}/${repo}/pulls/${id}/reviews` };
 }
 
+export function whyNotCurrent(
+  { headSha, state }: Pick<PullRequest, 'headSha' | 'state'>,
+  seenSha: string,
+): string | null {
+  if (state !== 'OPEN') return `The pull request is ${state.toLowerCase()} now.`;
+  return headSha === seenSha
+    ? null
+    : 'The pull request has new commits that this tour does not show. Run pullstory again.';
+}
+
 export async function postReview(
   pullRequest: Pick<PullRequest, 'url'>,
   review: GitHubReview,
 ): Promise<PostedReview> {
+  if (review.event !== 'COMMENT') {
+    const current = await fetchPullRequest(pullRequest.url);
+    const problem = whyNotCurrent(current, review.commit_id);
+    if (problem) throw new Error(problem);
+  }
   const { host, path } = reviewEndpoint(pullRequest);
   const answer = await run(
     'gh',

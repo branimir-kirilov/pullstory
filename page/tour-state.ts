@@ -1,3 +1,4 @@
+import type { Verdict } from '../src/review.ts';
 import type { PartOnPage } from '../src/tour-payload.ts';
 
 export type Step =
@@ -16,6 +17,7 @@ export interface PartState {
 
 export interface TourState {
   at: number;
+  verdict: Verdict;
   message: string;
   parts: PartState[];
 }
@@ -30,6 +32,7 @@ export const NEW_PART: PartState = {
 
 export const startState = (parts: readonly PartOnPage[]): TourState => ({
   at: 0,
+  verdict: 'comment',
   message: '',
   parts: parts.map(() => NEW_PART),
 });
@@ -96,6 +99,7 @@ export function nextOpenStep(
 
 export const withoutReview = (state: TourState): TourState => ({
   ...state,
+  verdict: 'comment',
   message: '',
   parts: state.parts.map((part) =>
     hasQuestion(part)

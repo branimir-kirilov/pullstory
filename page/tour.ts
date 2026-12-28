@@ -81,6 +81,9 @@ class Tour {
         this.state = changePart(this.state, part, { question });
         this.frame.showNavigation(this.step, this.state);
       },
+      chooseVerdict: (verdict) => {
+        this.state = { ...this.state, verdict };
+      },
       writeMessage: (message) => {
         this.state = { ...this.state, message };
       },
@@ -111,8 +114,9 @@ class Tour {
   }
 
   private showPosted(url: string): void {
+    const { verdict } = this.state;
     this.actions.clearReview();
-    this.dialog.open('Posted', ...postedView(url));
+    this.dialog.open('Posted', ...postedView(verdict, url));
   }
 
   private draw(): void {

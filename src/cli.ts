@@ -59,10 +59,8 @@ const readArguments = () =>
 
 async function readSource(reference: string): Promise<Source> {
   const argument = toGhArgument(reference);
-  const [pullRequest, diff] = await Promise.all([
-    fetchPullRequest(argument),
-    fetchDiff(argument),
-  ]);
+  const pullRequest = await fetchPullRequest(argument);
+  const diff = await fetchDiff(argument);
   const files = parseDiff(diff);
   const code = codeFiles(files);
   const input = buildStoryInput(pullRequest, files);

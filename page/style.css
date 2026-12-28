@@ -590,9 +590,48 @@ fieldset {
   border: 0;
 }
 
+fieldset.question {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
 .failure {
   color: var(--bad);
   overflow-wrap: anywhere;
+}
+
+legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  font-weight: 700;
+}
+
+.verdicts {
+  display: flex;
+  flex-wrap: wrap;
+  clear: both;
+  gap: 0 24px;
+}
+
+.verdicts label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.verdicts label:has(:disabled) {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.verdicts input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--link);
 }
 
 .message {

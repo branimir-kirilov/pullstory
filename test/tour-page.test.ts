@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { unseenFiles, whatIsMissing, whyOnlyComment } from '../page/verdicts.ts';
 import { reviewText } from '../page/review-text.ts';
 import { SAMPLE, SAMPLE_CHECKED } from '../page/sample-tour.ts';
 import {
@@ -71,4 +72,29 @@ test('writes the review from the questions', () => {
     '**A loan is renewed only once** (`src/loans/renew-loan.ts:15`)\nWhy once?',
   );
   assert.equal(reviewText(parts, start), '');
+});
+
+test('offers only a comment on an own or a finished pull request', () => {
+  const { pullRequest } = SAMPLE;
+  assert.equal(whyOnlyComment(SAMPLE), null);
+  assert.match(
+    whyOnlyComment({ ...SAMPLE, reviewer: 'Mira-Example' }) ?? '',
+    /your own/,
+  );
+  assert.match(
+    whyOnlyComment({ ...SAMPLE, pullRequest: { ...pullRequest, state: 'MERGED' } }) ??
+      '',
+    /merged/,
+  );
+});
+
+test('needs a reason to request changes, and none to approve', () => {
+  const empty = { message: '', questions: [] };
+  assert.equal(whatIsMissing({ verdict: 'approve', ...empty }), null);
+  assert.ok(whatIsMissing({ verdict: 'request-changes', ...empty }));
+  assert.ok(whatIsMissing({ verdict: 'comment', ...empty }));
+});
+
+test('counts the files that the tour did not show', () => {
+  assert.equal(unseenFiles(SAMPLE), 21);
 });

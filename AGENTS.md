@@ -2,7 +2,7 @@
 
 A command line tool that turns a GitHub pull request into a guided tour that a reviewer taps through. A fun side project: local only, free, and it uses the reader's own `gh` and Claude Code logins.
 
-Read `docs/plan.md` before you plan or build something. It holds what is done, what comes next, the ideas, and the decisions with their reasons. Update it when one of those changes.
+Read `TODO.md` and `docs/plan.md` before you plan or build something. `TODO.md` holds what is done and what comes next. `docs/plan.md` holds the ideas, and the decisions with their reasons. Update them when one of those changes.
 
 ## Commands
 
@@ -23,7 +23,7 @@ Read `docs/plan.md` before you plan or build something. It holds what is done, w
 - `page/tour-state.ts`: the rules of the tour, without the browser. `page/tour.ts` runs it. The `*-view.ts` files only draw.
 - `page/sample-tour.ts`: the made-up pull request. It goes through the same checks as a real one.
 - `src/server.ts` listens only on 127.0.0.1. Every request needs the secret of the run in its path and the right host name. The page can load only its own files. It can send one thing: a review, and only from the page itself.
-- `src/review.ts` turns the reader's questions into a GitHub review. The page sends the number of the part and the text; the server decides the file and the line. `src/github.ts` posts it with `gh`.
+- `src/review.ts` turns the reader's questions into a GitHub review. The page sends the number of the part and the text; the server decides the file and the line. `src/github.ts` posts it with `gh`. Before an approval or a request for changes it makes sure that the pull request is still open and has no new commits.
 
 ## Rules
 

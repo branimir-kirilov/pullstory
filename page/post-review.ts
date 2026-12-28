@@ -3,6 +3,7 @@ import { askedParts } from './review-text.ts';
 import type { TourState } from './tour-state.ts';
 
 export const reviewRequest = (state: TourState): ReviewRequest => ({
+  verdict: state.verdict,
   message: state.message.trim(),
   questions: askedParts(state).map((part) => ({
     part,

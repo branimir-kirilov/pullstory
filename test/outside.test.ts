@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readClaudeAnswer } from '../src/claude.ts';
-import { reviewEndpoint, toGhArgument, toPullRequest } from '../src/github.ts';
+import { reviewEndpoint, toGhArgument, toPullRequest, whyNotCurrent } from '../src/github.ts';
 
 test('accepts numbers and links', () => {
   assert.equal(toGhArgument('12'), '12');
@@ -17,6 +17,12 @@ test('finds where a review goes', () => {
     host: 'git.example.com',
     path: 'repos/a/b.c/pulls/12/reviews',
   });
+});
+
+test('finds out that the pull request is no longer what the tour shows', () => {
+  assert.equal(whyNotCurrent({ headSha: 'a', state: 'OPEN' }, 'a'), null);
+  assert.match(whyNotCurrent({ headSha: 'b', state: 'OPEN' }, 'a') ?? '', /new commits/);
+  assert.match(whyNotCurrent({ headSha: 'a', state: 'MERGED' }, 'a') ?? '', /merged now/);
 });
 
 test('refuses anything else', () => {

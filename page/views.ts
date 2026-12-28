@@ -1,3 +1,4 @@
+import type { Verdict } from '../src/review.ts';
 import type { PartOnPage, TourPayload } from '../src/tour-payload.ts';
 import type { PartState, TourState } from './tour-state.ts';
 
@@ -9,6 +10,7 @@ export interface TourActions {
   markRead: (part: number) => void;
   change: (part: number, change: Partial<PartState>) => void;
   writeQuestion: (part: number, question: string) => void;
+  chooseVerdict: (verdict: Verdict) => void;
   writeMessage: (message: string) => void;
   clearReview: () => void;
 }

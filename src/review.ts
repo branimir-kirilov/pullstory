@@ -6,14 +6,19 @@ export interface Question {
   text: string;
 }
 
+export type Verdict = 'comment' | 'approve' | 'request-changes';
+
 export interface ReviewRequest {
+  verdict: Verdict;
   message: string;
   questions: Question[];
 }
 
+type ReviewEvent = 'COMMENT' | 'APPROVE' | 'REQUEST_CHANGES';
+
 export interface GitHubReview {
   commit_id: string;
-  event: 'COMMENT';
+  event: ReviewEvent;
   body: string;
   comments: { path: string; line: number; side: 'RIGHT'; body: string }[];
 }
@@ -23,6 +28,15 @@ export interface PostedReview {
 }
 
 const MAX_LENGTH = 60_000;
+
+const EVENTS: Record<Verdict, ReviewEvent> = {
+  comment: 'COMMENT',
+  approve: 'APPROVE',
+  'request-changes': 'REQUEST_CHANGES',
+};
+
+const isVerdict = (raw: unknown): raw is Verdict =>
+  typeof raw === 'string' && Object.hasOwn(EVENTS, raw);
 
 export function commentLine({ blocks }: Snippet): number | null {
   const lines = blocks.flat().filter(({ newLine }) => newLine !== null);
@@ -55,17 +69,24 @@ export function readReviewRequest(
   if (!isObject(raw) || !Array.isArray(raw.questions)) {
     throw new Error('The review is not readable.');
   }
+  const { verdict } = raw;
+  if (!isVerdict(verdict)) throw new Error('The review has no verdict.');
   const message = readText(raw.message);
   const questions = raw.questions.map((question) =>
     readQuestion(question, parts.length),
   );
-  if (!message && questions.length === 0) throw new Error('The review is empty.');
-  return { message, questions };
+  if (verdict === 'comment' && !message && questions.length === 0) {
+    throw new Error('The review is empty.');
+  }
+  if (verdict === 'request-changes' && !message) {
+    throw new Error('Say what has to change.');
+  }
+  return { verdict, message, questions };
 }
 
 export function toGitHubReview(
   { pullRequest, parts }: TourPayload,
-  { message, questions }: ReviewRequest,
+  { verdict, message, questions }: ReviewRequest,
 ): GitHubReview {
   const comments = questions.map(({ part, text }) => {
     const keyCode = parts[part]?.keyCode;
@@ -75,7 +96,7 @@ export function toGitHubReview(
   });
   return {
     commit_id: pullRequest.headSha,
-    event: 'COMMENT',
+    event: EVENTS[verdict],
     body: message,
     comments,
   };

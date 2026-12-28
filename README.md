@@ -2,7 +2,7 @@
 
 Turn a pull request into a guided tour that you tap through.
 
-Work in progress. It writes the tour, opens it in your browser, and posts your questions to the pull request.
+Work in progress. It writes the tour, opens it in your browser, and sends your review to the pull request.
 
 ## Needs
 
@@ -31,7 +31,9 @@ A plain number uses the repository of the current folder.
 
 The description and the changed code go to Claude through your own Claude Code.
 
-At the end you see your questions and your message. They go to GitHub only when you press "Post to GitHub", as one review from your own `gh` account. It is a comment and never approves.
+At the end you see your questions and your message. You choose to comment, approve or request changes. The review goes to GitHub only when you press the button, from your own `gh` account.
+
+You can't approve or request changes when the pull request got new commits after the tour was made. Run pullstory again to see them.
 
 The page runs only on your computer, at an address with a new secret for each run. Press Ctrl+C to stop it.
 

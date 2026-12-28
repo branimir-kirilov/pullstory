@@ -21,10 +21,12 @@ export interface WaitingPullRequest {
   title: string;
   repository: string;
   author: string;
+  authorName: string;
   createdAt: string;
   isDraft: boolean;
   additions: number;
   deletions: number;
+  changedFiles: number;
   comments: number;
   checks: CheckResult | null;
 }
@@ -50,6 +52,7 @@ export interface PullRequest {
   createdAt: string;
   state: string;
   headSha: string;
+  checks: CheckResult | null;
   additions: number;
   deletions: number;
   changedFiles: number;

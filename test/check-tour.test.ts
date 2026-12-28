@@ -47,7 +47,7 @@ test('drops a part whose key code cannot be shown', () => {
   for (const [lines, reason] of cases) {
     const { tour, problems } = check(part, { ...part, keyCode: { file, lines } });
     assert.equal(tour.parts.length, 1);
-    assert.match(problems[0] ?? '', /^Part 2 was dropped/);
+    assert.match(problems[0] ?? '', /^Chapter 2 was dropped/);
     assert.match(problems[0] ?? '', reason);
   }
 });
@@ -101,7 +101,7 @@ test('drops a quiz without a usable answer', () => {
 });
 
 test('refuses a tour without parts or texts', () => {
-  assert.throws(() => check(), /no usable part/);
+  assert.throws(() => check(), /no usable chapter/);
   assert.throws(() => checkTour({ parts: [part] }, files), /"title" is missing/);
   assert.throws(() => checkTour(null, files), /no tour/);
 });

@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin, type ViteDevServer } from 'vite';
+import solid from 'vite-plugin-solid';
 
 const savedTour = process.env.PULLSTORY_TOUR;
 
@@ -36,5 +37,5 @@ export default defineConfig({
   base: './',
   server: { host: '127.0.0.1' },
   build: { outDir: '../dist/page', emptyOutDir: true, chunkSizeWarningLimit: 1000 },
-  plugins: [tourForDevelopment()],
+  plugins: [solid(), tourForDevelopment()],
 });

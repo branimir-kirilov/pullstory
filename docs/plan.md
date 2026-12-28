@@ -26,14 +26,15 @@ What is done and what comes next is in `TODO.md`.
 ## Decisions and why
 
 - **A guided tour, not a story.** Cards about invented people ("Anna books a court") were fun but too abstract. The tour has to be usable and lead through the pull request.
-- **A part is a change in behavior,** with its code from all files. Not a file, folder or layer.
+- **The first card shows the pull request's own title,** not Claude's. It is there from the start, and nothing in the top of the card changes when the chapters arrive.
+- **A chapter is a change in behavior,** with its code from all files. Not a file, folder or layer.
 - **The description is only context.** The tour doesn't judge whether it is complete.
 - **It is not a bug finder.** It never calls a change safe, correct or good.
 - **No skip button.** "Next" appears after the reader responded: looks good, commented, or answered.
-- **"Looks good" on a part, not "Approve".** GitHub can only approve the whole pull request. The last card counts the parts that look good, and that count is not sent.
+- **"Looks good" on a chapter, not "Approve".** GitHub can only approve the whole pull request. The last card counts the chapters that look good, and that count is not sent.
 - **Find the line: every line of code can be tapped,** old and new, except comments and brackets. When only new lines could be tapped, there was sometimes one, and it gave the answer away. A check with fewer than three choices is dropped.
-- **Five seconds to read.** "Looks good" and the answers of a check work only after 5 seconds, the first time. They look normal; an early click shakes the button and shows the time left on it. A comment is possible at once. Space and Enter go on when there is only one way forward.
-- **A comment is also possible after a check,** because the reader may not agree with the answer. It is the same comment as the one on the part.
+- **Three seconds to read.** "Looks good" and the answers of a check work only after 3 seconds, the first time. They look normal; an early click shakes the button and shows the time left on it. A comment is possible at once. Space and Enter go on when there is only one way forward.
+- **A comment is also possible after a check,** because the reader may not agree with the answer. It is the same comment as the one on the chapter.
 - **The tour uses ASD-STE100 Simplified Technical English.** Short sentences, active voice, one word for one thing.
 - **Every pull request opens.** Documents and tests get a tour only when there is no code, to save tokens. When there is no new text at all, such as in a rename, the page shows the files and goes to the review without Claude.
 - **Nothing is hidden behind a tap.** "What changed? Tap to see" was one more click and taught nothing.
@@ -43,6 +44,7 @@ What is done and what comes next is in `TODO.md`.
 - **Confetti only after an approval was sent.** Not at the end of the tour, and not for a comment or a request for changes.
 - **Home icon** at the top right leads to the map. The GitHub arrow is at the end of the status line.
 - **The page loads nothing from outside.** The tool gets the reader's own avatar and serves it itself. The authors have initials.
+- **Solid for the page.** Hand-written DOM code had to redraw each card and care for focus and scroll. Solid adds about 9 KB to the download. It is version 1.9, because 2.0 was only a few weeks old.
 - **Vite only for development and the build.** Readers get the built files from our own small server.
 
 ## What we learned about the prompt

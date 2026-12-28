@@ -66,7 +66,7 @@ function readComment(raw: unknown, partCount: number): PartComment {
   if (!isObject(raw)) throw new Error('A comment is not readable.');
   const part = Number(raw.part);
   if (!Number.isInteger(part) || part < 0 || part >= partCount) {
-    throw new Error('A comment belongs to no part.');
+    throw new Error('A comment belongs to no chapter.');
   }
   const text = readText(raw.text);
   if (!text) throw new Error('A comment is empty.');

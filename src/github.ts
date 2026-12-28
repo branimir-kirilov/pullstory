@@ -1,7 +1,7 @@
 import { isObject, parseJson } from './json.ts';
 import type { GitHubReview, PostedReview } from './review.ts';
 import { run } from './run.ts';
-import type { PullRequest } from './types.ts';
+import type { CheckResult, PullRequest } from './types.ts';
 
 const FIELDS = [
   'number',
@@ -15,6 +15,7 @@ const FIELDS = [
   'additions',
   'deletions',
   'changedFiles',
+  'statusCheckRollup',
 ].join(',');
 
 const NUMBER = /^#?(\d+)$/;
@@ -31,6 +32,21 @@ export function toGhArgument(reference: string): string {
   throw new Error(`"${reference}" is not a pull request number or link.`);
 }
 
+const GOOD = ['SUCCESS', 'NEUTRAL', 'SKIPPED'];
+const RUNNING = ['', 'PENDING', 'EXPECTED'];
+
+const resultOf = (raw: unknown): string =>
+  isObject(raw) ? String(raw.conclusion || raw.state || '') : '';
+
+function toChecks(raw: unknown): CheckResult | null {
+  const results = Array.isArray(raw) ? raw.map(resultOf) : [];
+  if (results.length === 0) return null;
+  const isBad = (result: string): boolean =>
+    !GOOD.includes(result) && !RUNNING.includes(result);
+  if (results.some(isBad)) return 'failed';
+  return results.some((result) => RUNNING.includes(result)) ? 'running' : 'passed';
+}
+
 export function toPullRequest(raw: unknown): PullRequest {
   if (!isObject(raw) || !isObject(raw.author)) {
     throw new Error('GitHub answered without the pull request details.');
@@ -45,6 +61,7 @@ export function toPullRequest(raw: unknown): PullRequest {
     createdAt: String(raw.createdAt),
     state: String(raw.state),
     headSha: String(raw.headRefOid),
+    checks: toChecks(raw.statusCheckRollup),
     additions: Number(raw.additions),
     deletions: Number(raw.deletions),
     changedFiles: Number(raw.changedFiles),

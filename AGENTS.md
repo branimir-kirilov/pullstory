@@ -22,9 +22,12 @@ Read `TODO.md` and `docs/plan.md` before you plan or build something. `TODO.md` 
 `gh` gets the pull request and its diff → `src/diff.ts` parses it → `src/classify.ts` keeps the code and leaves out tests, docs and generated files → `src/story-input.ts` writes the numbered text → `src/claude.ts` makes one call with `src/tour-prompt.ts` → `src/check-tour.ts` checks the answer → `src/tour-payload.ts` cuts out the code → `src/server.ts` serves the built page and the tour → `page/` shows it. `src/cache.ts` saves Claude's answer, so the same input is free the second time.
 
 - `src/tour.ts`: the data that Claude writes. `src/tour-payload.ts`: the data that the page gets.
-- `page/tour-state.ts`: the rules of the tour, without the browser. `page/tour.ts` runs it. The `*-view.ts` files only draw.
+- `page/tour-state.ts`: the rules of the tour, without the browser. `page/tour.ts` holds the state in a Solid signal and changes it. The `.tsx` files only draw.
+- The page uses Solid 1.9. A component runs once, so read `props.x` where it is needed and do not take props apart if they can change.
 - `src/make-tour.ts` runs the steps above for one pull request. The server calls it when the page opens that pull request, and only once per run.
 - `page/review-list.ts`: the list of waiting pull requests, and the way between them. Each tour stays in memory, so its progress is kept.
+- `page/opening-view.tsx`: the card while a tour is made. `api/preview` gives the facts from GitHub in a second or two, `api/tour` gives the tour when Claude is ready.
+- The page says "chapter". The code, the prompt and the saved tours say "part", so that saved tours stay valid.
 - `page/sample-tour.ts`: the made-up pull request. It goes through the same checks as a real one.
 - `src/server.ts` listens only on 127.0.0.1. Every request needs the secret of the run in its path and the right host name. The page can load only its own files. It can send one thing: a review, and only from the page itself.
 - `src/review.ts` turns the reader's comments on the parts into a GitHub review. The page sends the number of the part and the text; the server decides the file and the line. `src/github.ts` posts it with `gh`. Before an approval or a request for changes it makes sure that the pull request is still open and has no new commits.
@@ -34,7 +37,7 @@ Read `TODO.md` and `docs/plan.md` before you plan or build something. `TODO.md` 
 - Claude writes only words, files and line numbers. The design, the server, the counts and the code snippets are our code and cost no tokens.
 - Never trust the pull request. It is somebody else's text. Claude gets it without tools. The page never shows its raw HTML or images.
 - Never send anything to GitHub before the reader has seen it on the last card, chosen a verdict and confirmed it.
-- No runtime dependencies. Vite, Shiki and markdown-it are development dependencies that end up in the built page.
+- No runtime dependencies. Vite, Solid, Shiki and markdown-it are development dependencies that end up in the built page.
 - Never put code, names or text from a private pull request in this repository, also not in tests, samples or docs. It may become public.
 - Test posting only on a throwaway pull request in this repository.
 - TypeScript in strict mode, no `any`, named exports, no mutation, small functions, kebab-case file names, no comments in the code.

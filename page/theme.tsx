@@ -1,5 +1,5 @@
-import { element } from './dom.ts';
-import { icon } from './icons.ts';
+import { createSignal } from 'solid-js';
+import { Icon } from './icons.tsx';
 
 type Theme = 'system' | 'light' | 'dark';
 
@@ -23,20 +23,25 @@ function themeAfter(theme: Theme): Theme {
   return order[(order.indexOf(theme) + 1) % order.length] ?? 'system';
 }
 
-export function themeButton(): HTMLButtonElement {
-  const button = element('button', { type: 'button', className: 'icon' });
-  const show = (theme: Theme): void => {
-    applyTheme(theme);
-    button.title = `Theme: ${theme}`;
-    button.ariaLabel = button.title;
-    button.replaceChildren(icon(theme));
-  };
-  button.onclick = () => {
-    const theme = themeAfter(savedTheme());
-    if (theme === 'system') localStorage.removeItem(KEY);
-    else localStorage.setItem(KEY, theme);
-    show(theme);
-  };
-  show(savedTheme());
-  return button;
+const [theme, setTheme] = createSignal(savedTheme());
+applyTheme(theme());
+
+function changeTheme(): void {
+  const next = themeAfter(theme());
+  if (next === 'system') localStorage.removeItem(KEY);
+  else localStorage.setItem(KEY, next);
+  applyTheme(next);
+  setTheme(next);
 }
+
+export const ThemeButton = () => (
+  <button
+    type="button"
+    class="icon"
+    title={`Theme: ${theme()}`}
+    aria-label={`Theme: ${theme()}`}
+    onClick={changeTheme}
+  >
+    <Icon name={theme()} />
+  </button>
+);

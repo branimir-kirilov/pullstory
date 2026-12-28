@@ -109,13 +109,13 @@ test('counts the files that the tour did not show', () => {
 test('sums up what the reader thinks of the parts', () => {
   const good = { isRead: true, looksGood: true };
   const first = changePart(start, 0, good);
-  assert.equal(opinionOf(first), '1 of 3 parts looks good');
+  assert.equal(opinionOf(first), '1 of 3 chapters looks good');
   const all = changePart(changePart(first, 1, good), 2, good);
-  assert.equal(opinionOf(all), '3 of 3 parts look good');
+  assert.equal(opinionOf(all), '3 of 3 chapters look good');
   const commented = changePart(all, 1, { comment: 'Why?' });
-  assert.equal(opinionOf(commented), '2 of 3 parts look good, 1 has a comment');
+  assert.equal(opinionOf(commented), '2 of 3 chapters look good, 1 has a comment');
   const posted = { verdict: 'comment', url: 'https://github.com/x' } as const;
-  assert.equal(opinionOf(afterPosting(commented, posted)), '2 of 3 parts look good');
+  assert.equal(opinionOf(afterPosting(commented, posted)), '2 of 3 chapters look good');
 });
 
 test('clears the comments after posting, and remembers what was sent', () => {

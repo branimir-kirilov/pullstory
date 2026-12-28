@@ -14,10 +14,6 @@ const PATHS = {
 
 export type IconName = keyof typeof PATHS;
 
-export function icon(name: IconName): SVGSVGElement {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.innerHTML = PATHS[name];
-  return svg;
-}
+export const Icon = (props: { name: IconName }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" innerHTML={PATHS[props.name]} />
+);

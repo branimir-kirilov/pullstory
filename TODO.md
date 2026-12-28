@@ -17,16 +17,16 @@ Last updated: 2026-12-28. The reasons, ideas and lessons are in `docs/plan.md`.
 - [x] Try it on a small, a medium and a big pull request
 
 **The page**
-- [x] Map of the parts, with sizes and progress
-- [x] A card per part: before, now, the key code, all the code
+- [x] Map of the chapters, with sizes and progress
+- [x] A card per chapter: before, now, the key code, all the code
 - [x] Checks: quiz, find the line
-- [x] Five seconds to read before the buttons work, and Space or Enter to go on
+- [x] Three seconds to read before the buttons work, and Space or Enter to go on
 - [x] Light and dark theme, code colors, description, link to GitHub, confetti
 - [x] A banner when the pull request is already merged or closed
 - [x] One command writes the tour and opens it on a local server
 
 **The review**
-- [x] "Looks good" or a comment per part, summed up on the last card, and a message
+- [x] "Looks good" or a comment per chapter, summed up on the last card, and a message
 - [x] Post them to the pull request (tried on a real one)
 - [x] Approve and request changes (tried only against a pretend GitHub)
 - [x] Approve, Request changes and Comment buttons on the last card, each with a confirmation
@@ -38,6 +38,7 @@ Last updated: 2026-12-28. The reasons, ideas and lessons are in `docs/plan.md`.
 - [x] Write a tour when I open its pull request, not all at once
 - [x] Go to the next one after a review
 - [x] Refresh by itself, with an empty state when nothing waits
+- [x] Show what GitHub knows at once, and a placeholder for the chapters while Claude reads
 
 ## Next
 
@@ -67,7 +68,7 @@ Last updated: 2026-12-28. The reasons, ideas and lessons are in `docs/plan.md`.
 ## Small things
 
 - [ ] Offer a new tour in the page when there are new commits
-- [ ] Test on a real pull request: a comment on a part without a message
+- [ ] Test on a real pull request: a comment on a chapter without a message
 - [ ] Test on Windows and Linux
 - [ ] Remember the chosen theme between runs
 

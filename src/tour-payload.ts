@@ -31,11 +31,14 @@ export interface UncoveredFile {
   added: number;
 }
 
-export interface TourPayload {
+export interface TourPreview {
   pullRequest: PullRequest;
-  reviewer: string;
   scope: Scope;
   codeLines: number;
+}
+
+export interface TourPayload extends TourPreview {
+  reviewer: string;
   codeFiles: number;
   title: string;
   summary: string;
@@ -73,17 +76,21 @@ function partOnPage(part: TourPart, files: readonly FileDiff[]): PartOnPage {
   };
 }
 
+export const buildPreview = (
+  pullRequest: PullRequest,
+  { scope, files }: StoryFiles,
+): TourPreview => ({ pullRequest, scope, codeLines: sumAdded(files) });
+
 export function buildPayload(
   pullRequest: PullRequest,
   reviewer: string,
   { tour, uncovered }: CheckedTour,
-  { scope, files }: StoryFiles,
+  story: StoryFiles,
 ): TourPayload {
+  const { files } = story;
   return {
-    pullRequest,
+    ...buildPreview(pullRequest, story),
     reviewer,
-    scope,
-    codeLines: sumAdded(files),
     codeFiles: files.length,
     title: tour.title,
     summary: tour.summary,

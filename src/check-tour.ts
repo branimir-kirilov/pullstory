@@ -203,7 +203,7 @@ export function checkTour(
   const read = readEach(
     raw.parts,
     (part) => readPart(part, files),
-    (index, reason) => `Part ${index + 1} was dropped: ${reason}.`,
+    (index, reason) => `Chapter ${index + 1} was dropped: ${reason}.`,
   );
   const parts = read.value.map(({ value }) => value);
   const problems = [
@@ -211,7 +211,7 @@ export function checkTour(
     ...read.value.flatMap((part) => part.problems),
   ];
   if (parts.length === 0) {
-    throw new Error(['The tour has no usable part.', ...problems].join('\n'));
+    throw new Error(['The tour has no usable chapter.', ...problems].join('\n'));
   }
   const covered = new Set(parts.flatMap(filesOf));
   return {

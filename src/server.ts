@@ -17,7 +17,7 @@ import {
   type PostedReview,
 } from './review.ts';
 import { reasonOf } from './say.ts';
-import type { TourPayload } from './tour-payload.ts';
+import type { TourPayload, TourPreview } from './tour-payload.ts';
 import type { WaitingBoard } from './waiting-board.ts';
 
 export interface PageFile {
@@ -30,6 +30,7 @@ export type Page = ReadonlyMap<string, PageFile>;
 export interface TourServerOptions {
   page: Page;
   waiting: WaitingBoard | null;
+  preview: (index: number) => Promise<TourPreview>;
   open: (index: number) => Promise<TourPayload>;
   post: (payload: TourPayload, review: GitHubReview) => Promise<PostedReview>;
 }
@@ -46,7 +47,7 @@ export interface TourServer {
 }
 
 const HOST = '127.0.0.1';
-const TOUR_CALL = /^api\/(tour|review)\/(\d{1,6})$/;
+const TOUR_CALL = /^api\/(preview|tour|review)\/(\d{1,6})$/;
 const JSON_TYPE = 'application/json; charset=utf-8';
 
 const TYPES: Record<string, string> = {
@@ -128,10 +129,10 @@ function createRefreshRoute(waiting: WaitingBoard | null): Route {
   };
 }
 
-function createTourRoute({ open }: Pick<TourServerOptions, 'open'>): Route {
+function createReadRoute(read: (index: number) => Promise<unknown>): Route {
   return async (_request, response, index) => {
     try {
-      answerJson(response, await open(index));
+      answerJson(response, await read(index));
     } catch (error) {
       refuse(response, 422, reasonOf(error));
     }
@@ -139,7 +140,7 @@ function createTourRoute({ open }: Pick<TourServerOptions, 'open'>): Route {
 }
 
 function createReviewRoute(
-  { waiting, open, post }: Omit<TourServerOptions, 'page'>,
+  { waiting, open, post }: Omit<TourServerOptions, 'page' | 'preview'>,
 ): Route {
   const posting = new Set<number>();
   return async (request, response, index) => {
@@ -188,7 +189,8 @@ export async function startServer(
   const { page, waiting, post } = options;
   const open = openOnce(options.open);
   const root = `/${randomBytes(24).toString('base64url')}/`;
-  const tourRoute = createTourRoute({ open });
+  const tourRoute = createReadRoute(open);
+  const previewRoute = createReadRoute(options.preview);
   const reviewRoute = createReviewRoute({ waiting, open, post });
   const refreshRoute = createRefreshRoute(waiting);
   const isKnown = (index: number): boolean =>
@@ -217,6 +219,7 @@ export async function startServer(
       return answerJson(response, waiting && waiting.list());
     }
     if (name === 'api/refresh') return void refreshRoute(request, response, 0);
+    if (call === 'preview') return void previewRoute(request, response, index);
     if (call === 'tour') return void tourRoute(request, response, index);
     const file = page.get(name);
     return file ? answer(response, 200, file) : refuse(response, 404, 'Not found.');

@@ -14,7 +14,12 @@ let folder: string;
 let server: TourServer;
 let posted: GitHubReview[] = [];
 
-const single = { waiting: null, open: async () => SAMPLE };
+const preview = async () => {
+  const { pullRequest, scope, codeLines } = SAMPLE;
+  return { pullRequest, scope, codeLines };
+};
+
+const single = { waiting: null, preview, open: async () => SAMPLE };
 
 const post = async (_payload: TourPayload, review: GitHubReview) => {
   posted = [...posted, review];
@@ -65,6 +70,8 @@ test('serves the page, its files and the tour', async () => {
   assert.match(script.headers.get('content-type') ?? '', /javascript/);
   const tour = await fetch(`${server.url}api/tour/0`);
   assert.deepEqual(await tour.json(), SAMPLE);
+  const early = await fetch(`${server.url}api/preview/0`);
+  assert.deepEqual(await early.json(), await preview());
 });
 
 test('refuses a request without the secret', async () => {
@@ -185,10 +192,12 @@ const waitingItem = (number: number) => ({
   title: `Change ${number}`,
   repository: 'example/library',
   author: 'mira-example',
+  authorName: 'Mira Stone',
   createdAt: '2026-01-01T00:00:00Z',
   isDraft: false,
   additions: 10,
   deletions: 2,
+  changedFiles: 3,
   comments: 0,
   checks: null,
 });
@@ -210,6 +219,7 @@ test('lists the waiting pull requests, and opens each one only on demand', async
       if (isOffline) throw new Error('No network');
       return waitingList(7, 9);
     }),
+    preview,
     open: async (index) => {
       opened = [...opened, index];
       if (isBroken) throw new Error('No code');
@@ -228,6 +238,8 @@ test('lists the waiting pull requests, and opens each one only on demand', async
     return pullRequests.map(({ verdict }: { verdict: string | null }) => verdict);
   };
   assert.deepEqual(await verdicts(), [null, null]);
+  assert.equal((await fetch(`${other.url}api/preview/1`)).status, 200);
+  assert.equal((await fetch(`${other.url}api/preview/2`)).status, 404);
   assert.deepEqual(opened, []);
 
   assert.equal((await fetch(`${other.url}api/tour/1`)).status, 422);

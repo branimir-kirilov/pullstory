@@ -292,6 +292,23 @@ p {
   color: var(--bad);
 }
 
+.heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+
+.heading .checks {
+  flex: none;
+  margin-top: 7px;
+  font-size: 14px;
+}
+
+.summary .skeleton + .skeleton {
+  margin-top: 4px;
+}
+
 .code-lines strong {
   font-size: 21px;
 }
@@ -302,7 +319,8 @@ p {
   list-style: none;
 }
 
-.parts button {
+.parts button,
+.parts .coming {
   display: flex;
   gap: 12px;
   width: 100%;
@@ -767,8 +785,73 @@ a.link {
   border-left: 3px solid var(--line);
 }
 
+.about:disabled {
+  cursor: default;
+}
+
+nav p.button {
+  display: grid;
+  place-items: center;
+  color: var(--on-ink);
+  line-height: 1.2;
+}
+
+nav p.button small {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.skeleton {
+  display: inline-block;
+  max-width: 100%;
+  border-radius: 6px;
+  background: var(--faint);
+}
+
+.skeleton,
 .busy {
   animation: breathe 1.6s ease-in-out infinite alternate;
+}
+
+.arriving {
+  position: relative;
+}
+
+.arriving > *,
+.arriving::before {
+  animation: arrive 0.45s ease-out both;
+  animation-delay: calc(var(--order) * 160ms + 180ms);
+}
+
+.arriving::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 55%;
+  height: 1.45em;
+  border-radius: 6px;
+  background: var(--faint);
+  animation: leave 0.18s ease-in both;
+  animation-delay: calc(var(--order) * 160ms);
+  content: '';
+  pointer-events: none;
+}
+
+.parts .arriving::before {
+  top: 11px;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
 }
 
 @keyframes breathe {
@@ -778,7 +861,14 @@ a.link {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .busy {
+  .arriving::before {
+    display: none;
+  }
+
+  .skeleton,
+  .busy,
+  .arriving > *,
+  .arriving::before {
     animation: none;
   }
 }
@@ -818,10 +908,12 @@ a.link {
   color: inherit;
 }
 
-[data-step='opening'] .top {
+[data-step='failed'] .top {
   justify-content: flex-end;
 }
 
+[data-step='opening'] .stage > div,
+[data-step='map'] .stage > div,
 [data-step='list'] .stage > div {
   margin: 0;
 }
@@ -937,10 +1029,6 @@ a.link {
   font-size: 13px;
 }
 
-.checks:empty {
-  display: none;
-}
-
 .to-github {
   position: relative;
   display: grid;
@@ -1019,7 +1107,7 @@ a.link {
 }
 
 .status::before,
-.checks:not(:empty)::before {
+.checks::before {
   display: inline-block;
   width: 9px;
   height: 9px;
@@ -1087,6 +1175,14 @@ a.link {
 }
 
 @media (max-width: 600px) {
+  .heading {
+    flex-direction: column;
+  }
+
+  .heading .checks {
+    margin-top: 0;
+  }
+
   .verdicts {
     grid-template-columns: 1fr;
   }

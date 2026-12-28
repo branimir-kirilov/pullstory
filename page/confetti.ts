@@ -1,5 +1,3 @@
-import { element } from './dom.ts';
-
 const COLORS = ['#0b57c2', '#ffb020', '#e5484d', '#30a46c', '#8e4ec6'];
 const PIECES = 150;
 const FRAMES = 200;
@@ -35,7 +33,7 @@ function drawPiece(context: CanvasRenderingContext2D, piece: Piece): void {
 
 export function throwConfetti(): void {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const canvas = element('canvas', {
+  const canvas = Object.assign(document.createElement('canvas'), {
     className: 'confetti',
     width: innerWidth,
     height: innerHeight,

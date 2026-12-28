@@ -64,7 +64,7 @@ export function whatIsMissing({
     return 'First write what has to change.';
   }
   return verdict === 'comment' && !message && comments.length === 0
-    ? 'First write a message, or comment on a part.'
+    ? 'First write a message, or comment on a chapter.'
     : null;
 }
 

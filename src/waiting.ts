@@ -18,9 +18,10 @@ const QUERY = `{
         isDraft
         additions
         deletions
+        changedFiles
         totalCommentsCount
         repository { nameWithOwner }
-        author { login }
+        author { login ... on User { name } }
         commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }
       }
     }
@@ -52,16 +53,19 @@ function toWaiting(raw: unknown): WaitingPullRequest {
   if (!isObject(raw) || typeof repository !== 'string') {
     throw new Error('GitHub answered with a list that is not readable.');
   }
+  const author = String(inside(raw, 'author', 'login') ?? 'ghost');
   return {
     number: Number(raw.number),
     url: String(raw.url),
     title: String(raw.title),
     repository,
-    author: String(inside(raw, 'author', 'login') ?? 'ghost'),
+    author,
+    authorName: String(inside(raw, 'author', 'name') || author),
     createdAt: String(raw.createdAt),
     isDraft: raw.isDraft === true,
     additions: Number(raw.additions),
     deletions: Number(raw.deletions),
+    changedFiles: Number(raw.changedFiles),
     comments: Number(raw.totalCommentsCount ?? 0),
     checks: checksOf(raw),
   };

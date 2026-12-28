@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { nextWaiting, withVerdict } from '../page/review-queue.ts';
+import { nextWaiting, withLatest, withVerdict } from '../page/review-queue.ts';
 import type { ReviewListing } from '../src/review.ts';
 import { toWaitingList } from '../src/waiting.ts';
 import { createBoard } from '../src/waiting-board.ts';
@@ -10,11 +10,12 @@ const raw = (number: number, state: string | null = null) => ({
   url: `https://github.com/example/library/pull/${number}`,
   title: 'Renew a loan',
   repository: { nameWithOwner: 'example/library' },
-  author: number === 3 ? null : { login: 'mira-example' },
+  author: number === 3 ? null : { login: 'mira-example', ...(number === 1 && { name: 'Mira Stone' }) },
   createdAt: '2026-01-01T00:00:00Z',
   isDraft: false,
   additions: 12,
   deletions: 3,
+  changedFiles: 5,
   totalCommentsCount: 4,
   commits: { nodes: [{ commit: { statusCheckRollup: state && { state } } }] },
 });
@@ -33,9 +34,10 @@ test('reads the list from GitHub', () => {
   assert.equal(avatarUrl, 'https://avatars.example.com/u/1');
   const [first] = queue;
   assert.equal(first?.repository, 'example/library');
-  assert.deepEqual([first?.additions, first?.deletions, first?.comments], [12, 3, 4]);
+  assert.deepEqual([first?.additions, first?.deletions, first?.changedFiles, first?.comments], [12, 3, 5, 4]);
   assert.deepEqual(queue.map(({ checks }) => checks), [null, 'failed', 'passed']);
   assert.deepEqual(queue.map(({ author }) => author), ['mira-example', 'mira-example', 'ghost']);
+  assert.deepEqual(queue.map(({ authorName }) => authorName), ['Mira Stone', 'mira-example', 'ghost']);
   assert.throws(() => toWaitingList({}), /which account/);
   assert.throws(() => toWaitingList(answerOf({ number: 1 })), /not readable/);
 });
@@ -46,6 +48,16 @@ test('goes to the next one that waits, then back to the skipped ones', () => {
   const third = withVerdict(second, 2, 'comment');
   assert.equal(nextWaiting(third, 2), 0);
   assert.equal(nextWaiting(withVerdict(third, 0, 'request-changes'), 0), null);
+});
+
+test('keeps the rows that did not change after a refresh', () => {
+  const [first, second, third] = structuredClone(queue);
+  assert.ok(first && second && third);
+  const latest = withLatest(queue, [third, { ...first, comments: 9 }]);
+  assert.equal(latest.length, 2);
+  assert.equal(latest[0], queue[2]);
+  assert.notEqual(latest[1], queue[0]);
+  assert.equal(latest[1]?.comments, 9);
 });
 
 const boardOf = (...answers: readonly (readonly number[])[]) => {

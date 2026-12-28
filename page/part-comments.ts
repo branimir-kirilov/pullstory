@@ -16,7 +16,7 @@ export function opinionOf(state: TourState): string {
   const good = state.parts.filter(isGood).length;
   const commented = commentedParts(state).length;
   return [
-    `${good} of ${countOf(total, 'part')} ${good === 1 ? 'looks' : 'look'} good`,
+    `${good} of ${countOf(total, 'chapter')} ${good === 1 ? 'looks' : 'look'} good`,
     ...(commented ? [`${commented} ${commented === 1 ? 'has' : 'have'} a comment`] : []),
   ].join(', ');
 }

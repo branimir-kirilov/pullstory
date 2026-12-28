@@ -105,6 +105,7 @@ export const SAMPLE = buildPayload(
     createdAt: TWO_DAYS_AGO.toISOString(),
     state: 'OPEN',
     headSha: '0000000000000000000000000000000000000000',
+    checks: 'passed',
     additions: 1840,
     deletions: 212,
     changedFiles: 23,

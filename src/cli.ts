@@ -7,9 +7,11 @@ import { fetchEmail } from './email.ts';
 import { postReview } from './github.ts';
 import { makeTour, readSource, type TourOptions } from './make-tour.ts';
 import { openBrowser } from './open-browser.ts';
+import { openOnce } from './open-once.ts';
 import { printTour } from './print-tour.ts';
 import { reasonOf, say } from './say.ts';
 import { readPage, startServer, type TourServerOptions } from './server.ts';
+import { buildPreview } from './tour-payload.ts';
 import { fetchWaiting } from './waiting.ts';
 import { createBoard } from './waiting-board.ts';
 
@@ -65,13 +67,18 @@ async function showList(options: TourOptions, opensBrowser: boolean): Promise<vo
   say(`Signed in to GitHub as ${account.login}. Waiting for your review: ${count}.`);
   const avatar = await fetchAvatar(first.avatarUrl);
   const page = avatar ? new Map([...files, [AVATAR, avatar]]) : files;
-  const open = async (id: number) => {
+  const sourceOf = openOnce(async (id) => {
     const item = waiting.find(id);
     if (!item) throw new Error('This pull request is not in the list.');
-    const { payload } = await makeTour(await readSource(item.url), options);
-    return payload;
+    return readSource(item.url);
+  });
+  const preview = async (id: number) => {
+    const { pullRequest, story } = await sourceOf(id);
+    return buildPreview(pullRequest, story);
   };
-  await showPage({ page, waiting, open }, opensBrowser);
+  const open = async (id: number) =>
+    (await makeTour(await sourceOf(id), options)).payload;
+  await showPage({ page, waiting, preview, open }, opensBrowser);
 }
 
 async function main(): Promise<void> {
@@ -95,7 +102,12 @@ async function main(): Promise<void> {
   }
   if (page) {
     await showPage(
-      { page, waiting: null, open: async () => payload },
+      {
+        page,
+        waiting: null,
+        preview: async () => buildPreview(source.pullRequest, source.story),
+        open: async () => payload,
+      },
       !values['no-open'],
     );
   }

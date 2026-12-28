@@ -36,6 +36,18 @@ test('uses the login when the author has no name', () => {
   assert.equal(author.name, 'anna');
 });
 
+test('sums up the checks of a pull request', () => {
+  const checksOf = (...statusCheckRollup: readonly unknown[]) =>
+    toPullRequest({ author: { login: 'anna' }, statusCheckRollup }).checks;
+  const passed = { status: 'COMPLETED', conclusion: 'SUCCESS' };
+  const running = { status: 'IN_PROGRESS', conclusion: '' };
+  assert.equal(checksOf(), null);
+  assert.equal(checksOf(passed, { state: 'SUCCESS' }), 'passed');
+  assert.equal(checksOf(passed, running), 'running');
+  assert.equal(checksOf(passed, { state: 'PENDING' }), 'running');
+  assert.equal(checksOf(running, { status: 'COMPLETED', conclusion: 'TIMED_OUT' }), 'failed');
+});
+
 test('reads the answer and the model, and counts all input tokens', () => {
   const { answer, models, usage } = readClaudeAnswer(
     JSON.stringify({

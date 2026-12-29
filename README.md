@@ -1,5 +1,7 @@
 # pullstory
 
+[![npm](https://img.shields.io/npm/v/pullstory)](https://www.npmjs.com/package/pullstory)
+
 Turn a GitHub pull request into a guided tour, then review it from your browser.
 
 Big pull requests are hard to read file by file. pullstory splits one into short chapters. Each chapter tells what changed for the people who use the product, and shows the code that matters. Small questions check that you understood it. At the end you approve, request changes or comment.

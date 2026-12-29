@@ -39,7 +39,8 @@ test('reads the list from GitHub', () => {
   assert.deepEqual(queue.map(({ author }) => author), ['mira-example', 'mira-example', 'ghost']);
   assert.deepEqual(queue.map(({ authorName }) => authorName), ['Mira Stone', 'mira-example', 'ghost']);
   assert.throws(() => toWaitingList({}), /which account/);
-  assert.throws(() => toWaitingList(answerOf({ number: 1 })), /not readable/);
+  const mixed = toWaitingList(answerOf(null, raw(1), { number: 2 }));
+  assert.deepEqual([mixed.pullRequests.length, mixed.unreadable], [1, 2]);
 });
 
 test('goes to the next one that waits, then back to the skipped ones', () => {

@@ -3,7 +3,10 @@ import { spawn } from 'node:child_process';
 interface RunOptions {
   input?: string;
   cwd?: string;
+  timeLimit?: number;
 }
+
+const TWO_MINUTES = 120_000;
 
 const isMissing = (error: Error): boolean =>
   'code' in error && error.code === 'ENOENT';
@@ -11,10 +14,10 @@ const isMissing = (error: Error): boolean =>
 export function run(
   command: string,
   args: readonly string[],
-  { input = '', cwd }: RunOptions = {},
+  { input = '', cwd, timeLimit = TWO_MINUTES }: RunOptions = {},
 ): Promise<string> {
   return new Promise((resolve, reject) => {
-    const child = spawn(command, args, { cwd });
+    const child = spawn(command, args, { cwd, timeout: timeLimit });
     const out: Buffer[] = [];
     const err: Buffer[] = [];
     child.stdout.on('data', (chunk: Buffer) => out.push(chunk));
@@ -30,6 +33,7 @@ export function run(
     child.on('close', (code) => {
       const stdout = Buffer.concat(out).toString('utf8');
       if (code === 0) return resolve(stdout);
+      if (child.killed) return reject(new Error(`"${command}" took too long.`));
       const reason = Buffer.concat(err).toString('utf8').trim() || stdout.trim();
       reject(new Error(`"${command}" failed: ${reason.slice(0, 1000)}`));
     });

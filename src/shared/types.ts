@@ -41,6 +41,7 @@ export interface WaitingList {
   account: Account;
   avatarUrl: string | null;
   pullRequests: WaitingPullRequest[];
+  unreadable?: number;
 }
 
 export interface PullRequest {

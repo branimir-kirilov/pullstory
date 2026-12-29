@@ -10,7 +10,9 @@ import { makeTour, readSource, type TourOptions } from './tour/make-tour.ts';
 import { openBrowser } from './shared/open-browser.ts';
 import { openOnce } from './server/open-once.ts';
 import { printTour } from './tour/print-tour.ts';
-import { reasonOf, say } from './shared/say.ts';
+import { markHidden } from './shared/hidden-text.ts';
+import { reasonOf } from './shared/reason.ts';
+import { say } from './shared/say.ts';
 import { readPage, startServer, type TourServerOptions } from './server/server.ts';
 import { buildPreview } from './tour/tour-payload.ts';
 import { fetchWaiting } from './github/waiting.ts';
@@ -68,6 +70,9 @@ async function showList(options: TourOptions, opensBrowser: boolean): Promise<vo
   const waiting = createBoard({ ...first, account }, fetchWaiting);
   const count = first.pullRequests.length;
   say(`Signed in to GitHub as ${account.login}. Waiting for your review: ${count}.`);
+  if (first.unreadable) {
+    say(`GitHub did not let us read ${first.unreadable} more. Look at them on GitHub.`);
+  }
   const avatar = await fetchAvatar(first.avatarUrl);
   const page = avatar ? new Map([...files, [AVATAR, avatar]]) : files;
   const sourceOf = openOnce(async (id) => {
@@ -109,7 +114,7 @@ async function main(): Promise<void> {
     await writeFile(values.save, JSON.stringify(payload), { mode: 0o600 });
   }
   if (values.print) {
-    process.stdout.write(`${printTour(source.pullRequest, checked, source.story.files)}\n`);
+    process.stdout.write(`${markHidden(printTour(source.pullRequest, checked, source.story))}\n`);
   }
   if (page) {
     await showPage(

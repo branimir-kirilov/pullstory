@@ -1,4 +1,7 @@
-import { blocksIn, filesOf, type CheckedTour } from './check-tour.ts';
+import { blocksIn } from './blocks.ts';
+import { filesOf, type CheckedTour } from './check-tour.ts';
+import { describeFiles } from './coverage.ts';
+import type { SkippedFile, UncoveredFile } from './left-out.ts';
 import { countAdded } from '../diff/diff.ts';
 import type { Scope, StoryFiles } from '../diff/story-files.ts';
 import type { Check, CodeRef, FindLineCheck, QuizCheck, TourPart } from './tour.ts';
@@ -26,11 +29,6 @@ export interface PartOnPage {
   check?: CheckOnPage;
 }
 
-export interface UncoveredFile {
-  path: string;
-  added: number;
-}
-
 export interface TourPreview {
   pullRequest: PullRequest;
   scope: Scope;
@@ -45,6 +43,7 @@ export interface TourPayload extends TourPreview {
   parts: PartOnPage[];
   tryByHand: string;
   uncovered: UncoveredFile[];
+  skipped: SkippedFile[];
 }
 
 const sumAdded = (files: readonly FileDiff[]): number =>
@@ -96,8 +95,7 @@ export function buildPayload(
     summary: tour.summary,
     parts: tour.parts.map((part) => partOnPage(part, files)),
     tryByHand: tour.tryByHand,
-    uncovered: files
-      .filter(({ path }) => uncovered.includes(path))
-      .map((file) => ({ path: file.path, added: countAdded(file) })),
+    uncovered,
+    skipped: describeFiles(story.skipped),
   };
 }

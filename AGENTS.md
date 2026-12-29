@@ -50,10 +50,11 @@ Read `TODO.md` and `docs/plan.md` before you plan or build something. `TODO.md` 
 ## Rules
 
 - Claude writes only words, files and line numbers. The design, the server, the counts and the code snippets are our code and cost no tokens.
-- Never trust the pull request. It is somebody else's text. Claude gets it without tools. The page never shows its raw HTML or images.
+- Never trust the pull request. It is somebody else's text. Claude gets it without tools, and without text that the reader can't see. Hidden characters in code are shown by name.
+- Never hide a change. The last card lists each file that the tour left out or didn't fully show. The page never shows its raw HTML or images.
 - Never send anything to GitHub before the reader has seen it on the last card, chosen a verdict and confirmed it.
 - No runtime dependencies. Vite, Solid, Shiki and markdown-it are development dependencies that end up in the built page.
-- Never put code, names or text from a private pull request in this repository, also not in tests, samples or docs. It may become public.
+- Never put code, names or text from a private pull request in this repository, also not in tests, samples or docs. It is meant to be public.
 - Test posting only on a throwaway pull request in this repository.
 - TypeScript in strict mode, no `any`, named exports, no mutation, small functions, kebab-case file names, no comments in the code.
 - Conventional commit subjects. Commit bodies in simple technical English.

@@ -6,6 +6,7 @@ export type Scope = 'code' | 'docs' | 'tests' | 'docs-and-tests' | 'no-text';
 export interface StoryFiles {
   scope: Scope;
   files: FileDiff[];
+  skipped: FileDiff[];
 }
 
 const hasNewText = ({ hunks }: FileDiff): boolean =>
@@ -19,9 +20,10 @@ export function chooseFiles(all: readonly FileDiff[]): StoryFiles {
   const code = ofKind('code');
   const others = ofKind('docs', 'tests');
   const files = code.length > 0 ? code : others;
-  if (!files.some(hasNewText)) return { scope: 'no-text', files: [...all] };
-  if (code.length > 0) return { scope: 'code', files };
+  if (!files.some(hasNewText)) return { scope: 'no-text', files: [...all], skipped: [] };
+  const skipped = all.filter((file) => !files.includes(file));
+  if (code.length > 0) return { scope: 'code', files, skipped };
   const kinds = new Set(others.map(({ path }) => classify(path)));
-  if (kinds.size > 1) return { scope: 'docs-and-tests', files };
-  return { scope: kinds.has('docs') ? 'docs' : 'tests', files };
+  if (kinds.size > 1) return { scope: 'docs-and-tests', files, skipped };
+  return { scope: kinds.has('docs') ? 'docs' : 'tests', files, skipped };
 }

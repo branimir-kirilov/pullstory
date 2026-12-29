@@ -7,5 +7,5 @@ const COMMANDS: Partial<Record<NodeJS.Platform, [string, ...string[]]>> = {
 
 export async function openBrowser(url: string): Promise<void> {
   const [command, ...args] = COMMANDS[process.platform] ?? ['xdg-open'];
-  await run(command, [...args, url]);
+  await run(command, [...args, url], { timeLimit: 0 });
 }

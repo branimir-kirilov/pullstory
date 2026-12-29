@@ -48,11 +48,9 @@ const checksOf = (raw: JsonObject): CheckResult | null => {
   return RESULTS[String(state)] ?? null;
 };
 
-function toWaiting(raw: unknown): WaitingPullRequest {
+function toWaiting(raw: unknown): WaitingPullRequest | null {
   const repository = inside(raw, 'repository', 'nameWithOwner');
-  if (!isObject(raw) || typeof repository !== 'string') {
-    throw new Error('GitHub answered with a list that is not readable.');
-  }
+  if (!isObject(raw) || typeof repository !== 'string') return null;
   const author = textOf(inside(raw, 'author', 'login'), 'ghost');
   return {
     number: Number(raw.number),
@@ -79,10 +77,12 @@ export function toWaitingList(raw: unknown): WaitingList {
   const avatarUrl = inside(raw, 'data', 'viewer', 'avatarUrl');
   const nodes = inside(raw, 'data', 'search', 'nodes');
   if (!Array.isArray(nodes)) throw new Error('GitHub answered without a list.');
+  const pullRequests = nodes.map(toWaiting).filter((item) => item !== null);
   return {
     account: { login, name: textOf(inside(raw, 'data', 'viewer', 'name'), login) },
     avatarUrl: typeof avatarUrl === 'string' ? avatarUrl : null,
-    pullRequests: nodes.map(toWaiting),
+    pullRequests,
+    unreadable: nodes.length - pullRequests.length,
   };
 }
 

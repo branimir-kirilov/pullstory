@@ -10,11 +10,15 @@ import type {
   Tour,
   TourPart,
 } from './tour.ts';
-import type { DiffLine, FileDiff } from '../shared/types.ts';
+import { reasonOf } from '../shared/reason.ts';
+import type { FileDiff } from '../shared/types.ts';
+import { blocksIn } from './blocks.ts';
+import { findUncovered } from './coverage.ts';
+import type { UncoveredFile } from './left-out.ts';
 
 export interface CheckedTour {
   tour: Tour;
-  uncovered: string[];
+  uncovered: UncoveredFile[];
   problems: string[];
 }
 
@@ -35,9 +39,6 @@ const isRange = (value: unknown): value is LineRange =>
   Number.isInteger(value.to) &&
   Number(value.from) <= Number(value.to);
 
-const reasonOf = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
-
 function readText(raw: JsonObject, key: string): string {
   const value = raw[key];
   if (!isText(value)) throw new Error(`"${key}" is missing`);
@@ -48,23 +49,6 @@ function findFile(path: unknown, files: readonly FileDiff[]): FileDiff {
   const file = files.find((candidate) => candidate.path === path);
   if (!file) throw new Error(`${String(path)} is not in the changed code`);
   return file;
-}
-
-export function blocksIn(
-  { path, hunks }: FileDiff,
-  { from, to }: LineRange,
-): DiffLine[][] {
-  const isInside = ({ newLine }: DiffLine): boolean =>
-    newLine !== null && newLine >= from && newLine <= to;
-  const blocks = hunks
-    .filter((hunk) => hunk.some(isInside))
-    .map((hunk) =>
-      hunk.slice(hunk.findIndex(isInside), hunk.findLastIndex(isInside) + 1),
-    );
-  if (blocks.length === 0) {
-    throw new Error(`${path}:${from}-${to} is not in the diff`);
-  }
-  return blocks;
 }
 
 function readKeyCode(raw: unknown, files: readonly FileDiff[]): KeyCode {
@@ -213,7 +197,6 @@ export function checkTour(
   if (parts.length === 0) {
     throw new Error(['The tour has no usable chapter.', ...problems].join('\n'));
   }
-  const covered = new Set(parts.flatMap(filesOf));
   return {
     tour: {
       title: readText(raw, 'title'),
@@ -221,9 +204,7 @@ export function checkTour(
       parts,
       tryByHand: readText(raw, 'tryByHand'),
     },
-    uncovered: files
-      .map(({ path }) => path)
-      .filter((path) => !covered.has(path)),
+    uncovered: findUncovered(parts, files),
     problems,
   };
 }

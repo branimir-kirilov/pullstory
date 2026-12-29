@@ -112,5 +112,5 @@ export const SAMPLE = buildPayload(
   },
   'reader-example',
   SAMPLE_CHECKED,
-  { scope: 'code', files },
+  { scope: 'code', files, skipped: [] },
 );

@@ -16,7 +16,7 @@ import {
   type GitHubReview,
   type PostedReview,
 } from '../github/review.ts';
-import { reasonOf } from '../shared/say.ts';
+import { reasonOf } from '../shared/reason.ts';
 import type { TourPayload, TourPreview } from '../tour/tour-payload.ts';
 import type { WaitingBoard } from '../github/waiting-board.ts';
 

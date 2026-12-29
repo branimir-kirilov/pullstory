@@ -1,4 +1,8 @@
-import { blocksIn, filesOf, type CheckedTour } from './check-tour.ts';
+import { blocksIn } from './blocks.ts';
+import { filesOf, type CheckedTour } from './check-tour.ts';
+import { describeFiles } from './coverage.ts';
+import { describeSkipped, describeUncovered } from './left-out.ts';
+import type { StoryFiles } from '../diff/story-files.ts';
 import type { Check, KeyCode, TourPart } from './tour.ts';
 import type { DiffLine, FileDiff, PullRequest } from '../shared/types.ts';
 
@@ -52,7 +56,7 @@ function printPart(
 export function printTour(
   { number, title, author }: PullRequest,
   { tour, uncovered }: CheckedTour,
-  files: readonly FileDiff[],
+  { files, skipped }: StoryFiles,
 ): string {
   return [
     `PR ${number} by ${author.name}: ${title}`,
@@ -60,8 +64,12 @@ export function printTour(
     ...tour.parts.map((part, index) => printPart(part, index, files)),
     `Try by hand: ${tour.tryByHand}`,
     [
-      `Not in the tour (${uncovered.length} of ${files.length} files):`,
-      ...indent(uncovered),
+      `Not fully shown (${uncovered.length} of ${files.length} files):`,
+      ...indent(uncovered.map(describeUncovered)),
+    ].join('\n'),
+    [
+      `Left out (${skipped.length} files):`,
+      ...indent(describeFiles(skipped).map(describeSkipped)),
     ].join('\n'),
   ].join('\n\n');
 }

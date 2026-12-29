@@ -1,10 +1,17 @@
 import { classify } from '../diff/classify.ts';
+import { isNoise } from '../diff/noise.ts';
 import type { StoryFiles } from '../diff/story-files.ts';
+import { dropHidden } from '../shared/hidden-text.ts';
 import type { DiffLine, FileDiff, PullRequest } from '../shared/types.ts';
 
 const MAX_CHARACTERS = 600_000;
-const SCRIPT = /\.[cm]?[jt]sx?$/;
-const IMPORT = /^import\s.*from\s+['"][^'"]+['"];?$/;
+const LINK_DEFINITION = /^ {0,3}\[[^\]]*\]:.*$/gm;
+
+const quoteVisible = (description: string): string =>
+  dropHidden(description)
+    .replace(LINK_DEFINITION, '')
+    .trim()
+    .replace(/^/gm, '> ');
 
 function showLine({ kind, text, newLine }: DiffLine): string {
   if (kind === 'removed') return `-|${text}`;
@@ -12,10 +19,8 @@ function showLine({ kind, text, newLine }: DiffLine): string {
 }
 
 function showFile({ path, hunks }: FileDiff): string {
-  const isNoise = ({ text }: DiffLine): boolean =>
-    text.trim() === '' || (SCRIPT.test(path) && IMPORT.test(text));
   const shown = hunks
-    .map((hunk) => hunk.filter((line) => !isNoise(line)).map(showLine))
+    .map((hunk) => hunk.filter((line) => !isNoise(path, line)).map(showLine))
     .filter((lines) => lines.length > 0)
     .map((lines) => lines.join('\n'));
   return [`=== ${path}`, shown.join('\n...\n')].join('\n');
@@ -30,8 +35,8 @@ export function buildStoryInput(
     (file) => classify(file.path) === 'tests' && !files.includes(file),
   );
   const input = [
-    `# Title\n${title}`,
-    `# Description\n${description || '(none)'}`,
+    `# Title\n${dropHidden(title)}`,
+    `# Description\n${quoteVisible(description || '(none)')}`,
     `# Changed tests, names only\n${tests.map(({ path }) => path).join('\n') || '(none)'}`,
     `# Changed ${scope === 'code' ? 'code' : 'text'}\n${files.map(showFile).join('\n')}`,
   ].join('\n\n');

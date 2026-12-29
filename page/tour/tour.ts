@@ -1,4 +1,5 @@
 import { createSignal } from 'solid-js';
+import { reasonOf } from '../../src/shared/reason.ts';
 import type { Verdict } from '../../src/github/review.ts';
 import type { TourPayload } from '../../src/tour/tour-payload.ts';
 import type { CheckResult } from '../../src/shared/types.ts';
@@ -131,7 +132,7 @@ export class Tour {
       this.list?.remember(verdict);
       this.saveState(afterPosting(this.state, { verdict, url }));
     } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error);
+      const reason = reasonOf(error);
       this.changeReview({
         isPosting: false,
         confirming: null,

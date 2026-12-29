@@ -18,6 +18,7 @@ const FIELDS = [
   'statusCheckRollup',
 ].join(',');
 
+const HTML_COMMENT = /<!--[\s\S]*?-->/g;
 const NUMBER = /^#?(\d+)$/;
 const LINK = /^https:\/\/([\w.-]+)\/([\w.-]+)\/([\w.-]+)\/pull\/(\d+)(?:[/?#].*)?$/;
 
@@ -56,7 +57,7 @@ export function toPullRequest(raw: unknown): PullRequest {
     number: Number(raw.number),
     url: String(raw.url),
     title: String(raw.title),
-    description: textOf(raw.body),
+    description: textOf(raw.body).replace(HTML_COMMENT, '').trim(),
     author: { login, name: textOf(raw.author.name, login) },
     createdAt: String(raw.createdAt),
     state: String(raw.state),

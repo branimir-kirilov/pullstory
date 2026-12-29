@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readClaudeAnswer } from '../src/claude/claude.ts';
+import { argumentsFor, readClaudeAnswer } from '../src/claude/claude.ts';
 import { reviewEndpoint, toGhArgument, toPullRequest, whyNotCurrent } from '../src/github/github.ts';
+import { run } from '../src/shared/run.ts';
+
+test('stops a program that takes too long', async () => {
+  const waiting = run(process.execPath, ['-e', 'setTimeout(() => {}, 5000)'], { timeLimit: 200 });
+  await assert.rejects(waiting, /took too long/);
+});
 
 test('accepts numbers and links', () => {
   assert.equal(toGhArgument('12'), '12');
@@ -46,6 +52,17 @@ test('sums up the checks of a pull request', () => {
   assert.equal(checksOf(passed, running), 'running');
   assert.equal(checksOf(passed, { state: 'PENDING' }), 'running');
   assert.equal(checksOf(running, { status: 'COMPLETED', conclusion: 'TIMED_OUT' }), 'failed');
+});
+
+test('starts Claude without tools, own settings or MCP servers', () => {
+  const args = argumentsFor({ prompt: 'P', schema: {}, input: 'I', model: 'sonnet' });
+  assert.equal(args.filter((arg) => arg === '--tools').length, 1);
+  assert.equal(args[args.indexOf('--tools') + 1], '');
+  assert.ok(args.includes('--safe-mode'));
+  assert.ok(args.includes('--strict-mcp-config'));
+  for (const opening of ['--mcp-config', '--allowedTools', '--allowed-tools', '--dangerously-skip-permissions']) {
+    assert.ok(!args.includes(opening), opening);
+  }
 });
 
 test('reads the answer and the model, and counts all input tokens', () => {

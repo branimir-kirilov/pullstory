@@ -1,4 +1,5 @@
-import { reasonOf, say } from '../shared/say.ts';
+import { reasonOf } from '../shared/reason.ts';
+import { say } from '../shared/say.ts';
 import type { PageFile } from '../server/server.ts';
 
 export const AVATAR = 'avatar';

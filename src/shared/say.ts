@@ -1,4 +1,4 @@
-export const say = (text: string): void => void process.stderr.write(`${text}\n`);
+import { markHidden } from './hidden-text.ts';
 
-export const reasonOf = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
+export const say = (text: string): void =>
+  void process.stderr.write(`${markHidden(text)}\n`);

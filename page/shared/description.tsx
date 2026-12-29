@@ -4,8 +4,6 @@ import type { PullRequest } from '../../src/shared/types.ts';
 import { Dialog } from './dialog.tsx';
 import { readableTitle } from './format.ts';
 
-const HTML_COMMENT = /<!--[\s\S]*?-->/g;
-
 const markdown = new MarkdownIt({ html: false, linkify: true }).disable('image');
 
 function fill(view: HTMLElement, text: string): void {
@@ -23,10 +21,9 @@ function fill(view: HTMLElement, text: string): void {
 }
 
 function Description(props: { text: string }) {
-  const text = (): string => props.text.replace(HTML_COMMENT, '').trim();
   return (
-    <Show when={text()} fallback={<p>The author wrote no description.</p>}>
-      <div class="description" ref={(view) => fill(view, text())} />
+    <Show when={props.text} fallback={<p>The author wrote no description.</p>}>
+      <div class="description" ref={(view) => fill(view, props.text)} />
     </Show>
   );
 }

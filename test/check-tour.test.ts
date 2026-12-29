@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { blocksIn, checkTour } from '../src/tour/check-tour.ts';
+import { blocksIn } from '../src/tour/blocks.ts';
+import { checkTour } from '../src/tour/check-tour.ts';
 import { isChoosable } from '../src/diff/choosable.ts';
 import { parseDiff } from '../src/diff/diff.ts';
 import { DIFF } from './fixture.ts';
@@ -34,7 +35,10 @@ test('accepts a good tour and lists the files it leaves out', () => {
   );
   assert.deepEqual(tour.parts[0]?.check, quiz);
   assert.deepEqual(tour.parts[1]?.check, findLine);
-  assert.deepEqual(uncovered, ['src/price.spec.ts']);
+  assert.deepEqual(uncovered, [
+    { path: 'src/price.ts', changed: 7, unseen: 3 },
+    { path: 'src/price.spec.ts', changed: 1, unseen: 1 },
+  ]);
   assert.deepEqual(problems, []);
 });
 

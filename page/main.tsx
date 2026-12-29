@@ -1,4 +1,5 @@
 import type { JSX } from 'solid-js';
+import { reasonOf } from '../src/shared/reason.ts';
 import { render } from 'solid-js/web';
 import { loadList, loadTour } from './shared/api.ts';
 import { ReviewListApp } from './app.tsx';
@@ -18,7 +19,7 @@ async function firstView(): Promise<() => JSX.Element> {
     const tour = new Tour(await loadTour(0), 0, null);
     return () => <TourView tour={tour} />;
   } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
+    const reason = reasonOf(error);
     return () => (
       <Card step="problem" title="pullstory">
         <p class="problem" role="alert">

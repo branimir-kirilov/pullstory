@@ -20,7 +20,9 @@ export interface ClaudeAnswer {
   usage: ClaudeUsage;
 }
 
-const argumentsFor = ({
+const TEN_MINUTES = 600_000;
+
+export const argumentsFor = ({
   prompt,
   schema,
   model,
@@ -77,6 +79,7 @@ export async function askClaude(
     await run('claude', argumentsFor(request), {
       input: request.input,
       cwd: tmpdir(),
+      timeLimit: TEN_MINUTES,
     }),
   );
 }

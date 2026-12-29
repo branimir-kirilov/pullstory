@@ -1,3 +1,4 @@
+import { reasonOf } from '../../src/shared/reason.ts';
 import { createSignal } from 'solid-js';
 import type { ListedPullRequest, ReviewListing } from '../../src/github/review.ts';
 import type { TourPreview } from '../../src/tour/tour-payload.ts';
@@ -12,9 +13,6 @@ import {
 import { Tour, type ListLinks } from '../tour/tour.ts';
 
 const REFRESH_EVERY = 60_000;
-
-const reasonOf = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
 
 export interface Opening {
   kind: 'opening';

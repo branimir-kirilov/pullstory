@@ -24,7 +24,9 @@ const start = startState(parts);
 
 test('has a sample that passes the checks', () => {
   assert.deepEqual(SAMPLE_CHECKED.problems, []);
-  assert.deepEqual(SAMPLE.uncovered, [{ path: 'src/reports/monthly.ts', added: 1 }]);
+  assert.deepEqual(SAMPLE.uncovered, [
+    { path: 'src/reports/monthly.ts', changed: 1, unseen: 1 },
+  ]);
   assert.equal(SAMPLE.parts[0]?.keyCode.line, 12);
 });
 

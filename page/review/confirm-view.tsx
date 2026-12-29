@@ -19,7 +19,7 @@ function effectOf({ payload, state }: Tour, verdict: Verdict): string {
     ...(verdict === 'request-changes' ? ['It can block the merge.'] : []),
     ...(unseen
       ? [
-          `The tour did not show ${unseen} of its ${countOf(pullRequest.changedFiles, 'file')}, such as tests and docs.`,
+          `The tour did not fully show ${unseen} of its ${countOf(pullRequest.changedFiles, 'file')}. They are listed above.`,
         ]
       : []),
   ].join(' ');

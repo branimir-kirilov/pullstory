@@ -1,3 +1,4 @@
+import { markHidden } from '../shared/hidden-text.ts';
 import type { DiffLine, FileDiff } from '../shared/types.ts';
 
 const HUNK = /^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/;
@@ -5,14 +6,35 @@ const HUNK = /^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/;
 const countOf = (value: string | undefined): number =>
   value === undefined ? 1 : Number(value);
 
+const QUOTED = /^"(.*)"$/;
+const ESCAPED = /((?:\\[23][0-7]{2})+)|\\(["\\])/g;
+const LAST_NAME = / ("b\/(?:[^"\\]|\\.)*"|b\/.*)$/;
+
+const decodeBytes = (octal: string): string =>
+  new TextDecoder().decode(
+    Uint8Array.from(octal.split('\\').slice(1), (byte) => Number.parseInt(byte, 8)),
+  );
+
+function unquote(name: string): string {
+  const inner = QUOTED.exec(name)?.[1];
+  if (inner === undefined) return name;
+  return inner.replace(ESCAPED, (_, bytes?: string, character?: string) =>
+    bytes ? decodeBytes(bytes) : (character ?? ''),
+  );
+}
+
 function pathOf(header: readonly string[]): string {
-  const find = (prefix: string): string | undefined =>
-    header
-      .find((line) => line.startsWith(prefix))
-      ?.slice(prefix.length)
-      .replace(/\t$/, '');
-  const fromGitLine = / b\/(.*)$/.exec(header[0] ?? '')?.[1];
-  return find('+++ b/') ?? find('--- a/') ?? find('rename to ') ?? fromGitLine ?? '';
+  const nameAfter = (prefix: string): string | undefined => {
+    const line = header.find((text) => text.startsWith(prefix));
+    return line && unquote(line.slice(prefix.length).replace(/\t$/, ''));
+  };
+  const withSide = [
+    nameAfter('+++ '),
+    nameAfter('--- '),
+    unquote(LAST_NAME.exec(header[0] ?? '')?.[1] ?? ''),
+  ];
+  const side = withSide.find((name) => name && /^[ab]\//.test(name))?.slice(2);
+  return markHidden(nameAfter('rename to ') ?? side ?? '');
 }
 
 function readHunk(
@@ -28,7 +50,7 @@ function readHunk(
 
   while ((oldLeft > 0 || newLeft > 0) && index < lines.length) {
     const line = lines[index] ?? '';
-    const text = line.slice(1);
+    const text = markHidden(line.slice(1).replace(/\r$/, ''));
     index += 1;
     if (line.startsWith('\\')) continue;
     if (line.startsWith('-')) {

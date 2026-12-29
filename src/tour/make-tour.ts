@@ -1,5 +1,6 @@
 import { cachePath, readCache, writeCache } from '../claude/cache.ts';
 import { checkTour, type CheckedTour } from './check-tour.ts';
+import { findUncovered } from './coverage.ts';
 import { askClaude } from '../claude/claude.ts';
 import { countAdded, parseDiff } from '../diff/diff.ts';
 import { fetchDiff, fetchLogin, fetchPullRequest, toGhArgument } from '../github/github.ts';
@@ -65,7 +66,7 @@ export const tourWithoutParts = (
   files: readonly FileDiff[],
 ): CheckedTour => ({
   tour: { title, summary: '', parts: [], tryByHand: '' },
-  uncovered: files.map(({ path }) => path),
+  uncovered: findUncovered([], files),
   problems: [],
 });
 

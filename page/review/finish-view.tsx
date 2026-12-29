@@ -1,5 +1,6 @@
 import { For, Match, Show, Switch } from 'solid-js';
 import type { TourPayload } from '../../src/tour/tour-payload.ts';
+import { describeSkipped, describeUncovered } from '../../src/tour/left-out.ts';
 import { OutsideLink } from '../shared/controls.tsx';
 import { countOf } from '../shared/format.ts';
 import { commentedParts, opinionOf } from './part-comments.ts';
@@ -8,25 +9,39 @@ import { hasComment, isDone, type ReviewState } from '../tour/tour-state.ts';
 import type { ListLinks, Tour } from '../tour/tour.ts';
 import { VERDICTS } from './verdicts.ts';
 
-function Uncovered(props: { payload: TourPayload }) {
-  const { uncovered, codeFiles, scope } = props.payload;
-  const kind = scope === 'code' ? 'code file' : 'file';
+const FileList = (props: { title: string; files: readonly string[] }) => (
+  <details>
+    <summary>{props.title}</summary>
+    <ul>
+      <For each={props.files}>{(file) => <li>{file}</li>}</For>
+    </ul>
+  </details>
+);
+
+function LeftOut(props: { payload: TourPayload }) {
+  const { uncovered, codeFiles, scope, skipped } = props.payload;
+  const isCode = scope === 'code';
+  const all = countOf(codeFiles, isCode ? 'code file' : 'file');
   return (
-    <Show
-      when={uncovered.length > 0}
-      fallback={<p>{`The tour covered every ${kind}.`}</p>}
-    >
-      <details>
-        <summary>
-          {`The tour didn\u2019t cover ${uncovered.length} of ${countOf(codeFiles, kind)}`}
-        </summary>
-        <ul>
-          <For each={uncovered}>
-            {({ path, added }) => <li>{`${path} (+${added})`}</li>}
-          </For>
-        </ul>
-      </details>
-    </Show>
+    <>
+      <Show
+        when={uncovered.length > 0}
+        fallback={
+          <p>{`The tour has every changed line${isCode ? ' of code, except imports' : ''}.`}</p>
+        }
+      >
+        <FileList
+          title={`The tour didn\u2019t fully show ${uncovered.length} of ${all}`}
+          files={uncovered.map(describeUncovered)}
+        />
+      </Show>
+      <Show when={skipped.length > 0}>
+        <FileList
+          title={`The tour left out ${countOf(skipped.length, 'file')}: tests, documents or generated`}
+          files={skipped.map(describeSkipped)}
+        />
+      </Show>
+    </>
   );
 }
 
@@ -83,7 +98,7 @@ const Opinion = (props: { tour: Tour }) => (
         {props.tour.payload.tryByHand}
       </p>
     </Show>
-    <Uncovered payload={props.tour.payload} />
+    <LeftOut payload={props.tour.payload} />
   </>
 );
 

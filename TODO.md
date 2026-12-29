@@ -67,11 +67,13 @@ Last updated: 2026-12-28. The reasons, ideas and lessons are in `docs/plan.md`.
   - [ ] If it is too big, compare ways to shrink it: fewer languages, one theme for each mode, a lighter highlighter
   - [x] License, README for users, licenses of the packages in the page
   - [x] Empty `dist` before each build
-  - [ ] When the owner says so: remove `"private": true`, check the name again, look at the content of the package, publish
+  - [ ] When the owner says so: publish
 
 ## Small things
 
 - [ ] Test on a real pull request: a comment on a chapter without a message
+- [ ] Show the changed lines that no chapter shows, not only their number
+- [ ] Split `page/style.css` into one file for each folder
 - [ ] Test on Windows and Linux
 - [ ] Remember the chosen theme between runs
 

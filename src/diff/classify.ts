@@ -15,6 +15,12 @@ const TESTS = [
   /\.snap$/,
 ];
 
+const BUILD_FILES = [
+  /(^|\/)CMakeLists\.txt$/i,
+  /(^|\/)[^/]*(requirements|constraints)[^/]*\.txt$/i,
+  /(^|\/)requirements\/[^/]+\.txt$/i,
+];
+
 const DOCS = [/\.(md|mdx|rst|adoc|txt)$/i, /(^|\/)(LICENSE|CHANGELOG)$/];
 
 const matches = (patterns: readonly RegExp[], path: string): boolean =>
@@ -23,6 +29,7 @@ const matches = (patterns: readonly RegExp[], path: string): boolean =>
 export function classify(path: string): FileKind {
   if (matches(GENERATED, path)) return 'generated';
   if (matches(TESTS, path)) return 'tests';
+  if (matches(BUILD_FILES, path)) return 'code';
   if (matches(DOCS, path)) return 'docs';
   return 'code';
 }

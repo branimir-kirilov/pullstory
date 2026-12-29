@@ -25,6 +25,8 @@ To try it first, without GitHub or Claude:
 npx pullstory --demo
 ```
 
+A tour can be wrong, and a pull request can contain text that tries to mislead Claude. The last card lists every file that the tour didn't fully show. Look at the code before you approve.
+
 ## You need
 
 - Node 22.18 or newer
@@ -36,7 +38,7 @@ It is tested on macOS. Linux and Windows are not tested yet.
 ## What it does with your data
 
 - pullstory has no server and no account. The page runs only on your computer. Its address is random and changes on each run, so other websites and programs can't guess it.
-- The description and the changed code go to Claude, through your own Claude Code. This counts toward your Claude usage. A tour is saved on your computer, so the same pull request is free the second time.
+- The title, the description, the names of changed tests and the changed code go to Claude, through your own Claude Code. This counts toward your Claude usage. A tour is saved on your computer, so the same pull request is free the second time.
 - Nothing goes to GitHub before you choose a verdict on the last card and confirm it. The review comes from your own `gh` account.
 
 ## Options

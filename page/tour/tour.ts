@@ -22,7 +22,7 @@ import {
 } from './tour-state.ts';
 import { whatIsMissing } from '../review/verdicts.ts';
 
-export const READING_TIME = 3000;
+export const READING_TIME = 1000;
 
 export interface ListLinks {
   goToList: () => void;

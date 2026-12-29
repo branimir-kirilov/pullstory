@@ -31,6 +31,8 @@ npx pullstory --demo
 - [GitHub CLI](https://cli.github.com), logged in with `gh auth login`
 - [Claude Code](https://claude.com/claude-code), logged in
 
+It is tested on macOS. Linux and Windows are not tested yet.
+
 ## What it does with your data
 
 - pullstory has no server and no account. The page runs only on your computer. Its address is random and changes on each run, so other websites and programs can't guess it.

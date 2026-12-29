@@ -1,7 +1,6 @@
 {
   "name": "pullstory",
   "version": "0.1.0",
-  "private": true,
   "description": "Turn a GitHub pull request into a guided tour, then review it from your browser",
   "keywords": [
     "github",
@@ -12,6 +11,14 @@
   ],
   "author": "Branimir Kirilov",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/branimir-kirilov/pullstory.git"
+  },
+  "homepage": "https://github.com/branimir-kirilov/pullstory#readme",
+  "bugs": {
+    "url": "https://github.com/branimir-kirilov/pullstory/issues"
+  },
   "type": "module",
   "bin": {
     "pullstory": "dist/cli.js"

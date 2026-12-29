@@ -21,7 +21,7 @@ Last updated: 2026-12-28. The reasons, ideas and lessons are in `docs/plan.md`.
 - [x] Progress bars at the top that open their chapter
 - [x] A card per chapter: before, now, the key code, all the code
 - [x] Checks: quiz, find the line
-- [x] Three seconds to read before the buttons work, and Space or Enter to go on, C to comment, and a legend of the keys
+- [x] One second to read before the buttons work, and Space or Enter to go on, C to comment, and a legend of the keys
 - [x] Light and dark theme, code colors, description, link to GitHub, confetti
 - [x] A banner when the pull request is already merged or closed
 - [x] One command writes the tour and opens it on a local server
@@ -29,7 +29,7 @@ Last updated: 2026-12-28. The reasons, ideas and lessons are in `docs/plan.md`.
 **The review**
 - [x] "Looks good" or a comment per chapter, summed up on the last card, and a message
 - [x] Post them to the pull request (tried on a real one)
-- [x] Approve and request changes (tried only against a pretend GitHub)
+- [x] Approve and request changes
 - [x] Approve, Request changes and Comment buttons on the last card, each with a confirmation
 - [x] Refuse both after new commits, and on an own or finished pull request
 
@@ -44,7 +44,6 @@ Last updated: 2026-12-28. The reasons, ideas and lessons are in `docs/plan.md`.
 ## Next
 
 - [ ] Read a few new tours: is the Simplified Technical English good, and are the facts still right?
-- [ ] Approve or request changes on a real pull request, from another account than the author's
 - [ ] Handle new commits in the page: say that the tour is old and offer a new one. Now the review is refused with "Run pullstory again"
 - [ ] Risk score for each pull request, shown on the first page
   - [ ] From the files it touches: payments, login and permissions, database changes, settings, code that many files use

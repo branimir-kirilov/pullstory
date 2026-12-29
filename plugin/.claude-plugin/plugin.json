@@ -1,0 +1,10 @@
+{
+  "name": "pullstory",
+  "version": "0.1.0",
+  "description": "Turn a GitHub pull request into a guided tour, then review it from your browser",
+  "author": { "name": "Branimir Kirilov" },
+  "homepage": "https://github.com/branimir-kirilov/pullstory#readme",
+  "repository": "https://github.com/branimir-kirilov/pullstory",
+  "license": "MIT",
+  "keywords": ["github", "pull-request", "code-review"]
+}

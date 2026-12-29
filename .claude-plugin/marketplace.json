@@ -1,0 +1,12 @@
+{
+  "name": "pullstory",
+  "owner": { "name": "Branimir Kirilov" },
+  "description": "Guided tours of GitHub pull requests",
+  "plugins": [
+    {
+      "name": "pullstory",
+      "source": "./plugin",
+      "description": "Turn a GitHub pull request into a guided tour, then review it from your browser"
+    }
+  ]
+}

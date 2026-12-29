@@ -30,6 +30,7 @@ Read `TODO.md` and `docs/plan.md` before you plan or build something. `TODO.md` 
 | `src/demo` | Made-up pull requests |
 | `src/server` | The local server |
 | `src/shared` | Types and small helpers |
+| `plugin` | The Claude Code plugin. Its skill starts pullstory with `npx`. `.claude-plugin/marketplace.json` makes this repository its marketplace |
 | `page/list` | The list of pull requests, and the card while a tour is made |
 | `page/tour` | The first card, the chapters and the checks |
 | `page/code` | The code with its colors |

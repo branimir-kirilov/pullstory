@@ -71,6 +71,7 @@ Last updated: 2026-12-28. The reasons, ideas and lessons are in `docs/plan.md`.
 
 ## Small things
 
+- [ ] Try the Claude Code plugin with a real pull request, after the package is on npm
 - [ ] Test on a real pull request: a comment on a chapter without a message
 - [ ] Show the changed lines that no chapter shows, not only their number
 - [ ] Split `page/style.css` into one file for each folder

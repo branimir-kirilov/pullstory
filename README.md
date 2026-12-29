@@ -35,6 +35,16 @@ A tour can be wrong, and a pull request can contain text that tries to mislead C
 
 It is tested on macOS. Linux and Windows are not tested yet.
 
+## Use it from Claude Code
+
+Install the plugin:
+
+```
+/plugin install pullstory --marketplace branimir-kirilov/pullstory
+```
+
+Then ask Claude for a tour of a pull request, or type `/pullstory:review 123`. Without a number it lists the ones that wait for your review.
+
 ## What it does with your data
 
 - pullstory has no server and no account. The page runs only on your computer. Its address is random and changes on each run, so other websites and programs can't guess it.
